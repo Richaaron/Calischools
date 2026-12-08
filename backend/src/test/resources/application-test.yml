@@ -12,3 +12,10 @@ spring:
   h2:
     console:
       enabled: false
+
+app:
+  jwt:
+    secret: test-secret-key-value-that-is-at-least-32-bytes-long
+  seed:
+    admin:
+      password: Admin@123

@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { ReactiveFormsModule, NonNullableFormBuilder, Validators } from '@angular/forms';
+import { FormControl, ReactiveFormsModule, NonNullableFormBuilder, Validators } from '@angular/forms';
 import { MatTableModule } from '@angular/material/table';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -12,7 +12,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { AdminService } from '../../../core/services/admin.service';
-import { SchoolClass, SchoolClassRequest } from '../../../core/models';
+import { SchoolClass, SchoolClassRequest, Teacher } from '../../../core/models';
 import { SCHOOL_SECTIONS } from '../../../core/utils/grade.util';
 import { openConfirm } from '../../../shared/confirm-dialog/confirm-dialog.component';
 
@@ -81,6 +81,47 @@ export class ClassDialogComponent {
 }
 
 @Component({
+  selector: 'app-form-teacher-dialog',
+  imports: [
+    ReactiveFormsModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatSelectModule,
+    MatButtonModule,
+  ],
+  template: `
+    <h2 mat-dialog-title>Form Teacher</h2>
+    <form (ngSubmit)="submit()">
+      <mat-dialog-content>
+        <p class="dialog-hint">Class: <strong>{{ data.schoolClass.name }}</strong></p>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Form Teacher</mat-label>
+          <mat-select [formControl]="teacherId">
+            <mat-option [value]="null">— None —</mat-option>
+            @for (teacher of data.teachers; track teacher.id) {
+              <mat-option [value]="teacher.id">{{ teacher.firstName }} {{ teacher.lastName }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </mat-dialog-content>
+      <mat-dialog-actions align="end">
+        <button mat-button type="button" mat-dialog-close>Cancel</button>
+        <button mat-flat-button color="primary" type="submit">Save</button>
+      </mat-dialog-actions>
+    </form>
+  `,
+})
+export class FormTeacherDialogComponent {
+  readonly data = inject<{ schoolClass: SchoolClass; teachers: Teacher[] }>(MAT_DIALOG_DATA);
+  private readonly dialogRef = inject(MatDialogRef<FormTeacherDialogComponent>);
+  readonly teacherId = new FormControl<string | null>(this.data.schoolClass.formTeacherId ?? null);
+
+  submit(): void {
+    this.dialogRef.close(this.teacherId.value);
+  }
+}
+
+@Component({
   selector: 'app-classes',
   imports: [
     ReactiveFormsModule,
@@ -104,13 +145,18 @@ export class ClassesComponent implements OnInit {
 
   readonly sections = SCHOOL_SECTIONS;
   readonly classes = signal<SchoolClass[]>([]);
+  readonly teachers = signal<Teacher[]>([]);
   readonly loading = signal(false);
   readonly sectionFilter = signal<string>('');
 
-  readonly columns = ['name', 'schoolSection', 'level', 'actions'];
+  readonly columns = ['name', 'schoolSection', 'level', 'formTeacher', 'actions'];
 
   ngOnInit(): void {
     this.load();
+    this.admin.getTeachers().subscribe({
+      next: (teachers) => this.teachers.set(teachers),
+      error: () => this.error('Could not load teachers.'),
+    });
   }
 
   load(): void {
@@ -163,6 +209,25 @@ export class ClassesComponent implements OnInit {
           this.load();
         },
         error: () => this.error('Could not update class.'),
+      });
+    });
+  }
+
+  assignFormTeacher(schoolClass: SchoolClass): void {
+    const ref = this.dialog.open(FormTeacherDialogComponent, {
+      width: '420px',
+      data: { schoolClass, teachers: this.teachers() },
+    });
+    ref.afterClosed().subscribe((teacherId: string | null | undefined) => {
+      if (teacherId === undefined) {
+        return;
+      }
+      this.admin.setClassFormTeacher(schoolClass.id, teacherId).subscribe({
+        next: () => {
+          this.snackBar.open('Form teacher updated.', 'Dismiss', { duration: 3000 });
+          this.load();
+        },
+        error: () => this.error('Could not assign form teacher.'),
       });
     });
   }

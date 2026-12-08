@@ -1,14 +1,17 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ReactiveFormsModule, NonNullableFormBuilder } from '@angular/forms';
 import { MatTableModule } from '@angular/material/table';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { MatCardModule } from '@angular/material/card';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MAT_DIALOG_DATA, MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { AdminService } from '../../../core/services/admin.service';
 import {
@@ -19,6 +22,7 @@ import {
   TermResultRow,
 } from '../../../core/models';
 import { ReportCardComponent } from '../../../shared/report-card/report-card.component';
+import { openConfirm } from '../../../shared/confirm-dialog/confirm-dialog.component';
 import { downloadBlob } from '../../../shared/utils/download.util';
 
 @Component({
@@ -95,9 +99,51 @@ export class ReportCardDialogComponent {
 }
 
 @Component({
+  selector: 'app-principal-remark-dialog',
+  imports: [
+    ReactiveFormsModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule,
+  ],
+  template: `
+    <h2 mat-dialog-title>Principal's Remark</h2>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <mat-dialog-content>
+        <p class="remark-subtitle">{{ data.studentName }}</p>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Remark</mat-label>
+          <textarea matInput rows="4" formControlName="principalRemark"></textarea>
+        </mat-form-field>
+      </mat-dialog-content>
+      <mat-dialog-actions align="end">
+        <button mat-button type="button" mat-dialog-close>Cancel</button>
+        <button mat-flat-button color="primary" type="submit">Save</button>
+      </mat-dialog-actions>
+    </form>
+  `,
+  styles: ['.remark-subtitle { margin: 0 0 12px; font-weight: 500; }'],
+})
+export class PrincipalRemarkDialogComponent {
+  private readonly fb = inject(NonNullableFormBuilder);
+  readonly data = inject<{ studentName: string; remark: string }>(MAT_DIALOG_DATA);
+  private readonly dialogRef = inject(MatDialogRef<PrincipalRemarkDialogComponent>);
+
+  readonly form = this.fb.group({
+    principalRemark: [this.data.remark ?? ''],
+  });
+
+  submit(): void {
+    this.dialogRef.close(this.form.getRawValue().principalRemark);
+  }
+}
+
+@Component({
   selector: 'app-results',
   imports: [
     MatTableModule,
+    MatPaginatorModule,
     MatButtonModule,
     MatIconModule,
     MatTooltipModule,
@@ -122,6 +168,12 @@ export class ResultsComponent implements OnInit {
   readonly results = signal<TermResultRow[]>([]);
   readonly loading = signal(false);
   readonly actionLoading = signal(false);
+  readonly pageIndex = signal(0);
+  readonly pageSize = signal(10);
+  readonly pagedResults = computed(() => {
+    const start = this.pageIndex() * this.pageSize();
+    return this.results().slice(start, start + this.pageSize());
+  });
 
   readonly selectedClassId = signal<string | null>(null);
   readonly selectedSessionId = signal<string | null>(null);
@@ -134,6 +186,7 @@ export class ResultsComponent implements OnInit {
     'totalScore',
     'average',
     'position',
+    'principalRemark',
     'published',
     'actions',
   ];
@@ -201,6 +254,7 @@ export class ResultsComponent implements OnInit {
     this.admin.getResults(classId, termId).subscribe({
       next: (rows) => {
         this.results.set(rows);
+        this.pageIndex.set(0);
         this.loading.set(false);
       },
       error: () => {
@@ -210,24 +264,40 @@ export class ResultsComponent implements OnInit {
     });
   }
 
+  onPage(event: PageEvent): void {
+    this.pageIndex.set(event.pageIndex);
+    this.pageSize.set(event.pageSize);
+  }
+
   publish(): void {
     const classId = this.selectedClassId();
     const termId = this.selectedTermId();
     if (!classId || !termId) {
       return;
     }
-    this.actionLoading.set(true);
-    this.admin.publishResults({ classId, termId }).subscribe({
-      next: () => {
-        this.actionLoading.set(false);
-        this.snackBar.open('Results published.', 'Dismiss', { duration: 3000 });
-        this.loadResults(classId, termId);
-      },
-      error: () => {
-        this.actionLoading.set(false);
-        this.error('Could not publish results.');
-      },
-    });
+    openConfirm(this.dialog, {
+      title: 'Publish Results',
+      message: 'Publish results for the selected class and term? Parents will be able to see them.',
+      confirmText: 'Publish',
+    })
+      .afterClosed()
+      .subscribe((confirmed?: boolean) => {
+        if (!confirmed) {
+          return;
+        }
+        this.actionLoading.set(true);
+        this.admin.publishResults({ classId, termId }).subscribe({
+          next: () => {
+            this.actionLoading.set(false);
+            this.snackBar.open('Results published.', 'Dismiss', { duration: 3000 });
+            this.loadResults(classId, termId);
+          },
+          error: () => {
+            this.actionLoading.set(false);
+            this.error('Could not publish results.');
+          },
+        });
+      });
   }
 
   unpublish(): void {
@@ -236,18 +306,29 @@ export class ResultsComponent implements OnInit {
     if (!classId || !termId) {
       return;
     }
-    this.actionLoading.set(true);
-    this.admin.unpublishResults({ classId, termId }).subscribe({
-      next: () => {
-        this.actionLoading.set(false);
-        this.snackBar.open('Results unpublished.', 'Dismiss', { duration: 3000 });
-        this.loadResults(classId, termId);
-      },
-      error: () => {
-        this.actionLoading.set(false);
-        this.error('Could not unpublish results.');
-      },
-    });
+    openConfirm(this.dialog, {
+      title: 'Unpublish Results',
+      message: 'Unpublish results for the selected class and term? Parents will no longer see them.',
+      confirmText: 'Unpublish',
+    })
+      .afterClosed()
+      .subscribe((confirmed?: boolean) => {
+        if (!confirmed) {
+          return;
+        }
+        this.actionLoading.set(true);
+        this.admin.unpublishResults({ classId, termId }).subscribe({
+          next: () => {
+            this.actionLoading.set(false);
+            this.snackBar.open('Results unpublished.', 'Dismiss', { duration: 3000 });
+            this.loadResults(classId, termId);
+          },
+          error: () => {
+            this.actionLoading.set(false);
+            this.error('Could not unpublish results.');
+          },
+        });
+      });
   }
 
   viewReportCard(row: TermResultRow): void {
@@ -270,6 +351,32 @@ export class ResultsComponent implements OnInit {
     this.admin.getReportCardPdf(row.studentId, termId).subscribe({
       next: (blob) => downloadBlob(blob, `report-card-${row.studentName}.pdf`),
       error: () => this.error('Could not download PDF.'),
+    });
+  }
+
+  editPrincipalRemark(row: TermResultRow): void {
+    const termId = this.selectedTermId();
+    const classId = this.selectedClassId();
+    if (!termId || !classId) {
+      return;
+    }
+    const ref = this.dialog.open(PrincipalRemarkDialogComponent, {
+      width: '520px',
+      data: { studentName: row.studentName, remark: row.principalRemark ?? '' },
+    });
+    ref.afterClosed().subscribe((remark: string | undefined) => {
+      if (remark === undefined) {
+        return;
+      }
+      this.admin
+        .savePrincipalRemark({ studentId: row.studentId, termId, principalRemark: remark })
+        .subscribe({
+          next: () => {
+            this.snackBar.open('Principal remark saved.', 'Dismiss', { duration: 3000 });
+            this.loadResults(classId, termId);
+          },
+          error: () => this.error('Could not save principal remark.'),
+        });
     });
   }
 

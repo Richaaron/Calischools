@@ -14,7 +14,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { Role } from '../../../core/models';
 import { defaultRouteFor } from '../../../core/guards/role.guard';
 import { ChangePasswordComponent } from '../change-password/change-password.component';
-import { BabylonSceneComponent } from '../../../shared/babylon-scene/babylon-scene.component';
+import { LogoComponent } from '../../../shared/logo/logo.component';
 
 @Component({
   selector: 'app-login',
@@ -26,7 +26,7 @@ import { BabylonSceneComponent } from '../../../shared/babylon-scene/babylon-sce
     MatButtonModule,
     MatIconModule,
     MatProgressSpinnerModule,
-    BabylonSceneComponent,
+    LogoComponent,
   ],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',

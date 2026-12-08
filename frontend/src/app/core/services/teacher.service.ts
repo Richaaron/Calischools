@@ -8,6 +8,8 @@ import {
   SchoolClass,
   ScoreSheet,
   ScoreSheetSaveRequest,
+  Student,
+  StudentRequest,
   TeacherProfile,
   TermResultSaveRequest,
 } from '../models';
@@ -53,5 +55,21 @@ export class TeacherService {
 
   recompute(request: RecomputeRequest) {
     return this.http.post<void>(`${this.base}/results/recompute`, request);
+  }
+
+  getStudents(classId?: string) {
+    let params = new HttpParams();
+    if (classId) {
+      params = params.set('classId', classId);
+    }
+    return this.http.get<Student[]>(`${this.base}/students`, { params });
+  }
+
+  createStudent(request: StudentRequest) {
+    return this.http.post<Student>(`${this.base}/students`, request);
+  }
+
+  deleteStudent(id: string) {
+    return this.http.delete<void>(`${this.base}/students/${id}`);
   }
 }

@@ -35,3 +35,20 @@ export interface SessionUser {
   mustChangePassword: boolean;
   profileId: string;
 }
+
+export interface Profile {
+  role: Role;
+  username: string;
+  displayName: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+}
+
+export interface ProfileUpdate {
+  displayName: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+}

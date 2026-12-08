@@ -8,5 +8,7 @@ public record ClassDto(
         UUID id,
         String name,
         SchoolSection schoolSection,
-        int level) {
+        int level,
+        UUID formTeacherId,
+        String formTeacherName) {
 }

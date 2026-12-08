@@ -31,3 +31,9 @@ export interface TeacherProfile {
   email: string;
   staffId: string;
 }
+
+export interface TeacherAssignment {
+  teacherId: string;
+  formClasses: string[];
+  subjectClasses: string[];
+}

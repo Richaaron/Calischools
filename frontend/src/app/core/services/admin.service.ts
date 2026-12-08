@@ -3,12 +3,14 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import {
   AcademicSession,
+  AdminStats,
   ClassSubject,
   ClassSubjectRequest,
   ClassSubjectUpdateRequest,
   GradingScale,
   GradingScaleInput,
   LinkParentRequest,
+  PrincipalRemarkRequest,
   PublishRequest,
   ReportCard,
   ResetPasswordResponse,
@@ -20,6 +22,7 @@ import {
   Subject,
   SubjectRequest,
   Teacher,
+  TeacherAssignment,
   TeacherCreated,
   TeacherRequest,
   Term,
@@ -35,6 +38,10 @@ export class AdminService {
   // Sessions
   getSessions() {
     return this.http.get<AcademicSession[]>(`${this.base}/sessions`);
+  }
+
+  getStats() {
+    return this.http.get<AdminStats>(`${this.base}/stats`);
   }
 
   createSession(request: SessionRequest) {
@@ -87,6 +94,10 @@ export class AdminService {
 
   deleteClass(id: string) {
     return this.http.delete<void>(`${this.base}/classes/${id}`);
+  }
+
+  setClassFormTeacher(id: string, teacherId: string | null) {
+    return this.http.put<SchoolClass>(`${this.base}/classes/${id}/form-teacher`, { teacherId });
   }
 
   // Subjects
@@ -155,6 +166,14 @@ export class AdminService {
     return this.http.post<ResetPasswordResponse>(`${this.base}/teachers/${id}/reset-password`, {});
   }
 
+  deleteTeacher(id: string) {
+    return this.http.delete<void>(`${this.base}/teachers/${id}`);
+  }
+
+  getTeacherAssignments() {
+    return this.http.get<TeacherAssignment[]>(`${this.base}/teachers/assignments`);
+  }
+
   // Students
   getStudents(classId?: string, search?: string) {
     let params = new HttpParams();
@@ -179,6 +198,10 @@ export class AdminService {
     return this.http.post<Student>(`${this.base}/students/${id}/link-parent`, request);
   }
 
+  deleteStudent(id: string) {
+    return this.http.delete<void>(`${this.base}/students/${id}`);
+  }
+
   // Results
   getResults(classId: string, termId: string) {
     return this.http.get<TermResultRow[]>(`${this.base}/results`, {
@@ -192,6 +215,10 @@ export class AdminService {
 
   unpublishResults(request: PublishRequest) {
     return this.http.post<void>(`${this.base}/results/unpublish`, request);
+  }
+
+  savePrincipalRemark(request: PrincipalRemarkRequest) {
+    return this.http.post<TermResultRow>(`${this.base}/results/principal-remark`, request);
   }
 
   getReportCard(studentId: string, termId: string) {

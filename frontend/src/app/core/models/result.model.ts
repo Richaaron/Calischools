@@ -17,6 +17,12 @@ export interface PublishRequest {
   termId: string;
 }
 
+export interface PrincipalRemarkRequest {
+  studentId: string;
+  termId: string;
+  principalRemark: string;
+}
+
 export interface RecomputeRequest {
   classId: string;
   termId: string;

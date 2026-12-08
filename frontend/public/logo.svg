@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 160" width="620" height="160" role="img" aria-label="Cali Schools — Result Management System">
+  <defs>
+    <linearGradient id="caliBadge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3f77ff" />
+      <stop offset="1" stop-color="#1240b8" />
+    </linearGradient>
+  </defs>
+
+  <!-- Mark -->
+  <g transform="translate(20 20)">
+    <rect width="120" height="120" rx="28" fill="url(#caliBadge)" />
+    <g fill="#ffffff" transform="translate(60 61) scale(0.9) translate(-50 -51)">
+      <polygon points="50,10 86,27 50,44 14,27" />
+      <line x1="86" y1="27" x2="86" y2="38" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round" />
+      <circle cx="86" cy="41.5" r="4" />
+      <rect x="27" y="78" width="13" height="16" rx="3" />
+      <rect x="44" y="66" width="13" height="28" rx="3" />
+      <rect x="61" y="54" width="13" height="40" rx="3" />
+    </g>
+  </g>
+
+  <!-- Wordmark -->
+  <g font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+    <text x="168" y="76" font-size="46" font-weight="700" fill="#0f2450" letter-spacing="-0.5">Cali Schools</text>
+    <text x="170" y="108" font-size="19" fill="#5b6b90" letter-spacing="1.2">RESULT MANAGEMENT SYSTEM</text>
+  </g>
+</svg>

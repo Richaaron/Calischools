@@ -43,7 +43,14 @@ public final class Mapper {
     }
 
     public static ClassDto classDto(SchoolClass schoolClass) {
-        return new ClassDto(schoolClass.getId(), schoolClass.getName(), schoolClass.getSchoolSection(), schoolClass.getLevel());
+        Teacher formTeacher = schoolClass.getFormTeacher();
+        String formTeacherName = formTeacher == null ? null
+                : ((formTeacher.getFirstName() == null ? "" : formTeacher.getFirstName())
+                        + (formTeacher.getLastName() == null ? "" : " " + formTeacher.getLastName())).trim();
+        return new ClassDto(schoolClass.getId(), schoolClass.getName(), schoolClass.getSchoolSection(),
+                schoolClass.getLevel(),
+                formTeacher == null ? null : formTeacher.getId(),
+                formTeacherName);
     }
 
     public static SubjectDto subjectDto(Subject subject) {

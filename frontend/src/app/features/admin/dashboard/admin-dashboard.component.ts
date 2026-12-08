@@ -1,8 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
-import { BabylonSceneComponent } from '../../../shared/babylon-scene/babylon-scene.component';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AdminService } from '../../../core/services/admin.service';
+import { AdminStats } from '../../../core/models';
 
 interface DashboardLink {
   label: string;
@@ -11,18 +13,42 @@ interface DashboardLink {
   description: string;
 }
 
+interface StatCard {
+  label: string;
+  icon: string;
+  value: number;
+}
+
 @Component({
   selector: 'app-admin-dashboard',
-  imports: [RouterLink, MatCardModule, MatIconModule, BabylonSceneComponent],
+  imports: [RouterLink, MatCardModule, MatIconModule, MatProgressSpinnerModule],
   template: `
     <section class="dash-hero">
-      <app-babylon-scene scene="shapes" />
       <div class="dash-hero-text">
         <span class="dash-eyebrow">Administration</span>
         <h1>Admin Dashboard</h1>
         <p>Set up sessions, staff, students and publish results.</p>
       </div>
     </section>
+
+    @if (stats(); as s) {
+      <div class="grid-cards stats-grid">
+        @for (stat of statCards(s); track stat.label) {
+          <mat-card class="stat-card">
+            <mat-card-content>
+              <div class="link-icon"><mat-icon>{{ stat.icon }}</mat-icon></div>
+              <div class="stat-value">{{ stat.value }}</div>
+              <div class="stat-label">{{ stat.label }}</div>
+            </mat-card-content>
+          </mat-card>
+        }
+      </div>
+      <p class="period-line">
+        <mat-icon>event_available</mat-icon>
+        Current session <strong>{{ s.currentSession || '—' }}</strong>,
+        term <strong>{{ s.currentTerm || '—' }}</strong>
+      </p>
+    }
 
     <div class="grid-cards">
       @for (link of links; track link.route) {
@@ -111,10 +137,54 @@ interface DashboardLink {
         color: var(--mat-sys-on-surface-variant);
         font-size: 0.85rem;
       }
+      .stats-grid {
+        margin-bottom: 12px;
+      }
+      .stat-value {
+        font-size: 1.9rem;
+        font-weight: 800;
+        line-height: 1.1;
+      }
+      .stat-label {
+        color: var(--mat-sys-on-surface-variant);
+        font-size: 0.85rem;
+      }
+      .period-line {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0 0 20px;
+        color: var(--mat-sys-on-surface-variant);
+        font-size: 0.9rem;
+      }
+      .period-line mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+      }
     `,
   ],
 })
-export class AdminDashboardComponent {
+export class AdminDashboardComponent implements OnInit {
+  private readonly admin = inject(AdminService);
+
+  readonly stats = signal<AdminStats | null>(null);
+
+  ngOnInit(): void {
+    this.admin.getStats().subscribe({
+      next: (stats) => this.stats.set(stats),
+    });
+  }
+
+  statCards(stats: AdminStats): StatCard[] {
+    return [
+      { label: 'Students', icon: 'groups', value: stats.students },
+      { label: 'Teachers', icon: 'person', value: stats.teachers },
+      { label: 'Classes', icon: 'class', value: stats.classes },
+      { label: 'Subjects', icon: 'menu_book', value: stats.subjects },
+    ];
+  }
+
   readonly links: DashboardLink[] = [
     {
       label: 'Academic Sessions',

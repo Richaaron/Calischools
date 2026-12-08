@@ -1,13 +1,19 @@
 package com.calischools.results.web;
 
+import com.calischools.results.domain.ClassSubject;
 import com.calischools.results.domain.SchoolClass;
 import com.calischools.results.domain.Student;
 import com.calischools.results.domain.Teacher;
+import com.calischools.results.domain.User;
 import com.calischools.results.exception.NotFoundException;
+import com.calischools.results.repository.ClassSubjectRepository;
 import com.calischools.results.repository.ParentStudentRepository;
 import com.calischools.results.repository.SchoolClassRepository;
+import com.calischools.results.repository.ScoreRepository;
 import com.calischools.results.repository.StudentRepository;
 import com.calischools.results.repository.TeacherRepository;
+import com.calischools.results.repository.TermResultRepository;
+import com.calischools.results.repository.UserRepository;
 import com.calischools.results.service.AccountProvisioningService;
 import com.calischools.results.service.Mapper;
 import com.calischools.results.web.dto.LinkParentRequest;
@@ -20,6 +26,8 @@ import com.calischools.results.web.dto.TeacherRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -40,17 +48,29 @@ public class AdminPeopleController {
     private final StudentRepository studentRepository;
     private final SchoolClassRepository schoolClassRepository;
     private final ParentStudentRepository parentStudentRepository;
+    private final ClassSubjectRepository classSubjectRepository;
+    private final ScoreRepository scoreRepository;
+    private final TermResultRepository termResultRepository;
+    private final UserRepository userRepository;
     private final AccountProvisioningService accountProvisioningService;
 
     public AdminPeopleController(TeacherRepository teacherRepository,
                                  StudentRepository studentRepository,
                                  SchoolClassRepository schoolClassRepository,
                                  ParentStudentRepository parentStudentRepository,
+                                 ClassSubjectRepository classSubjectRepository,
+                                 ScoreRepository scoreRepository,
+                                 TermResultRepository termResultRepository,
+                                 UserRepository userRepository,
                                  AccountProvisioningService accountProvisioningService) {
         this.teacherRepository = teacherRepository;
         this.studentRepository = studentRepository;
         this.schoolClassRepository = schoolClassRepository;
         this.parentStudentRepository = parentStudentRepository;
+        this.classSubjectRepository = classSubjectRepository;
+        this.scoreRepository = scoreRepository;
+        this.termResultRepository = termResultRepository;
+        this.userRepository = userRepository;
         this.accountProvisioningService = accountProvisioningService;
     }
 
@@ -82,6 +102,24 @@ public class AdminPeopleController {
     @PostMapping("/teachers/{id}/reset-password")
     public ResetPasswordResponse resetTeacherPassword(@PathVariable UUID id) {
         return new ResetPasswordResponse(accountProvisioningService.resetTeacherPassword(id));
+    }
+
+    @DeleteMapping("/teachers/{id}")
+    @Transactional
+    public ResponseEntity<Void> deleteTeacher(@PathVariable UUID id) {
+        Teacher teacher = teacherRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Teacher not found"));
+        // Unassign the teacher from any class-subject assignments before removing the profile.
+        for (ClassSubject classSubject : classSubjectRepository.findByTeacher_Id(id)) {
+            classSubject.setTeacher(null);
+            classSubjectRepository.save(classSubject);
+        }
+        User user = teacher.getUser();
+        teacherRepository.delete(teacher);
+        if (user != null) {
+            userRepository.delete(user);
+        }
+        return ResponseEntity.noContent().build();
     }
 
     // ---------------- Students ----------------
@@ -137,6 +175,19 @@ public class AdminPeopleController {
     @PostMapping("/students/{id}/link-parent")
     public ResponseEntity<Void> linkParent(@PathVariable UUID id, @Valid @RequestBody LinkParentRequest request) {
         accountProvisioningService.linkParentByEmail(id, request.email());
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/students/{id}")
+    @Transactional
+    public ResponseEntity<Void> deleteStudent(@PathVariable UUID id) {
+        Student student = studentRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Student not found"));
+        // Remove dependent records first to satisfy foreign keys.
+        scoreRepository.deleteAll(scoreRepository.findByStudent(student));
+        termResultRepository.deleteAll(termResultRepository.findByStudent(student));
+        parentStudentRepository.deleteAll(parentStudentRepository.findByStudent(student));
+        studentRepository.delete(student);
         return ResponseEntity.noContent().build();
     }
 }

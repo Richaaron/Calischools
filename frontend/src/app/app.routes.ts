@@ -97,6 +97,13 @@ export const routes: Routes = [
             (m) => m.FormClassComponent,
           ),
       },
+      {
+        path: 'students',
+        loadComponent: () =>
+          import('./features/teacher/students/students.component').then(
+            (m) => m.TeacherStudentsComponent,
+          ),
+      },
     ],
   },
   {
@@ -122,5 +129,22 @@ export const routes: Routes = [
       },
     ],
   },
-  { path: '**', redirectTo: 'login' },
+  {
+    path: 'profile',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./layout/main-layout.component').then((m) => m.MainLayoutComponent),
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./features/profile/profile.component').then((m) => m.ProfileComponent),
+      },
+    ],
+  },
+  {
+    path: '**',
+    loadComponent: () =>
+      import('./features/not-found/not-found.component').then((m) => m.NotFoundComponent),
+  },
 ];

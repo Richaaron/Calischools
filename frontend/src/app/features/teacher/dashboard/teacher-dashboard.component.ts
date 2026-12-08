@@ -4,14 +4,12 @@ import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { TeacherService } from '../../../core/services/teacher.service';
 import { TeacherProfile } from '../../../core/models';
-import { BabylonSceneComponent } from '../../../shared/babylon-scene/babylon-scene.component';
 
 @Component({
   selector: 'app-teacher-dashboard',
-  imports: [RouterLink, MatCardModule, MatIconModule, BabylonSceneComponent],
+  imports: [RouterLink, MatCardModule, MatIconModule],
   template: `
     <section class="dash-hero">
-      <app-babylon-scene scene="orbit" />
       <div class="dash-hero-text">
         <span class="dash-eyebrow">Teacher</span>
         <h1>Welcome{{ profile() ? ', ' + profile()!.firstName : '' }}</h1>
@@ -47,6 +45,14 @@ import { BabylonSceneComponent } from '../../../shared/babylon-scene/babylon-sce
           <div class="link-icon"><mat-icon>checklist</mat-icon></div>
           <h3>Form Class</h3>
           <p>Record affective and psychomotor ratings for your form class.</p>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card dashboard-link" routerLink="/teacher/students">
+        <mat-card-content>
+          <div class="link-icon"><mat-icon>groups</mat-icon></div>
+          <h3>Students</h3>
+          <p>Add or remove students in the classes you teach.</p>
         </mat-card-content>
       </mat-card>
     </div>

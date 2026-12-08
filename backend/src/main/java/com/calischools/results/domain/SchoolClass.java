@@ -5,7 +5,10 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import lombok.Getter;
@@ -32,6 +35,14 @@ public class SchoolClass {
 
     @Column(name = "level", nullable = false)
     private int level;
+
+    /**
+     * The teacher responsible for this class (its "class teacher"). Optional.
+     * A class can have at most one form teacher.
+     */
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "form_teacher_id")
+    private Teacher formTeacher;
 
     @PrePersist
     void prePersist() {

@@ -15,9 +15,20 @@ spring:
     serialization:
       write-dates-as-timestamps: false
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
 app:
   jwt:
-    secret: ${APP_JWT_SECRET:Q2FsaVNjaG9vbHNSZXN1bHRNYW5hZ2VtZW50Snd0U2VjcmV0S2V5MjAyNUNhbGlTY2hvb2xzU3VwZXJTZWNyZXRMb25nVmFsdWU=}
+    # Required: must be provided via APP_JWT_SECRET in non-dev profiles.
+    secret: ${APP_JWT_SECRET}
     expiration-ms: 86400000
   school:
     name: "Cali Schools"
@@ -26,4 +37,5 @@ app:
   seed:
     admin:
       username: ${ADMIN_USERNAME:admin@calischools.ng}
-      password: ${ADMIN_PASSWORD:Admin@123}
+      # Required: must be provided via ADMIN_PASSWORD in non-dev profiles.
+      password: ${ADMIN_PASSWORD}

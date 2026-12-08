@@ -8,7 +8,7 @@
     <mat-icon>menu</mat-icon>
   </button>
   <span class="brand">
-    <span class="brand-mark"><mat-icon>school</mat-icon></span>
+    <span class="brand-mark"><app-logo /></span>
     <span class="brand-name">Cali Schools</span>
   </span>
   <span class="spacer"></span>
@@ -21,6 +21,10 @@
     <span class="logout-label">Logout</span>
   </button>
 </mat-toolbar>
+
+@if (loading()) {
+  <mat-progress-bar class="global-progress" mode="indeterminate" />
+}
 
 <mat-sidenav-container class="app-container">
   <mat-sidenav

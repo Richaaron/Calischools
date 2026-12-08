@@ -24,15 +24,14 @@
   display: grid;
   place-items: center;
   border-radius: 12px;
+  color: #fff;
   background: linear-gradient(140deg, #3f77ff, #1240b8);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
 }
 
-.brand-mark mat-icon {
-  font-size: 22px;
-  width: 22px;
-  height: 22px;
-  color: #fff;
+.brand-mark app-logo {
+  width: 24px;
+  height: 24px;
 }
 
 .brand-name {
@@ -62,6 +61,13 @@
 
 .logout-btn {
   color: inherit;
+}
+
+.global-progress {
+  position: sticky;
+  top: 64px;
+  z-index: 9;
+  height: 3px;
 }
 
 .app-container {
@@ -113,6 +119,10 @@
 @media (max-width: 599px) {
   .app-container {
     height: calc(100vh - 56px);
+  }
+
+  .global-progress {
+    top: 56px;
   }
 
   .content-inner {

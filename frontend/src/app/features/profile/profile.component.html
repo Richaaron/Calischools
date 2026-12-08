@@ -1,0 +1,68 @@
+<div class="page-header">
+  <h1>My Profile</h1>
+  <button mat-stroked-button color="primary" (click)="changePassword()">
+    <mat-icon>lock_reset</mat-icon>
+    Change Password
+  </button>
+</div>
+
+@if (loading()) {
+  <div class="spinner-container"><mat-spinner diameter="36"></mat-spinner></div>
+} @else if (profile(); as p) {
+  <mat-card>
+    <mat-card-content>
+      <div class="account-summary">
+        <div class="account-item">
+          <span class="label">Username</span>
+          <span class="value">{{ p.username }}</span>
+        </div>
+        <div class="account-item">
+          <span class="label">Role</span>
+          <span class="value">{{ p.role }}</span>
+        </div>
+        @if (p.email) {
+          <div class="account-item">
+            <span class="label">Email</span>
+            <span class="value">{{ p.email }}</span>
+          </div>
+        }
+      </div>
+
+      <mat-divider class="section-divider"></mat-divider>
+
+      <form [formGroup]="form" (ngSubmit)="save()">
+        <div class="form-grid">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Display Name</mat-label>
+            <input matInput formControlName="displayName" />
+            @if (form.controls.displayName.hasError('required')) {
+              <mat-error>Display name is required</mat-error>
+            }
+          </mat-form-field>
+        </div>
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>First Name</mat-label>
+            <input matInput formControlName="firstName" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Last Name</mat-label>
+            <input matInput formControlName="lastName" />
+          </mat-form-field>
+        </div>
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Phone</mat-label>
+            <input matInput formControlName="phone" />
+          </mat-form-field>
+        </div>
+
+        <div class="form-actions">
+          <button mat-flat-button color="primary" type="submit" [disabled]="saving()">
+            {{ saving() ? 'Saving…' : 'Save Changes' }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+}

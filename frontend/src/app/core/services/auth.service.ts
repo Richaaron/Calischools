@@ -8,6 +8,8 @@ import {
   LoginRequest,
   LoginResponse,
   MeResponse,
+  Profile,
+  ProfileUpdate,
   Role,
   SessionUser,
 } from '../models';
@@ -46,6 +48,16 @@ export class AuthService {
       .pipe(tap((response) => this.setUser(response)));
   }
 
+  getProfile() {
+    return this.http.get<Profile>(`${environment.apiBaseUrl}/profile`);
+  }
+
+  updateProfile(request: ProfileUpdate) {
+    return this.http
+      .put<Profile>(`${environment.apiBaseUrl}/profile`, request)
+      .pipe(tap((profile) => this.applyProfile(profile)));
+  }
+
   logout(): void {
     this.clearSession();
     this.router.navigate(['/login']);
@@ -78,6 +90,14 @@ export class AuthService {
   private setUser(user: SessionUser): void {
     localStorage.setItem(USER_KEY, JSON.stringify(user));
     this._currentUser.set(user);
+  }
+
+  private applyProfile(profile: Profile): void {
+    const current = this._currentUser();
+    if (!current) {
+      return;
+    }
+    this.setUser({ ...current, displayName: profile.displayName });
   }
 
   private readStoredUser(): SessionUser | null {

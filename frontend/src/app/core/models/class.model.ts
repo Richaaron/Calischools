@@ -3,6 +3,8 @@ export interface SchoolClass {
   name: string;
   schoolSection: string;
   level: string;
+  formTeacherId?: string | null;
+  formTeacherName?: string | null;
 }
 
 export interface SchoolClassRequest {

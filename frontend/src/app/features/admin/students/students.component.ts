@@ -1,6 +1,7 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ReactiveFormsModule, NonNullableFormBuilder, Validators } from '@angular/forms';
 import { MatTableModule } from '@angular/material/table';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -14,6 +15,7 @@ import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef } from '@angu
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { AdminService } from '../../../core/services/admin.service';
 import { LinkParentRequest, SchoolClass, Student, StudentRequest } from '../../../core/models';
+import { openConfirm } from '../../../shared/confirm-dialog/confirm-dialog.component';
 import { PasswordDialogComponent } from '../../../shared/password-dialog/password-dialog.component';
 
 const GENDERS = ['Male', 'Female'];
@@ -229,6 +231,7 @@ export class LinkParentDialogComponent {
   imports: [
     ReactiveFormsModule,
     MatTableModule,
+    MatPaginatorModule,
     MatButtonModule,
     MatIconModule,
     MatTooltipModule,
@@ -251,6 +254,12 @@ export class StudentsComponent implements OnInit {
   readonly classes = signal<SchoolClass[]>([]);
   readonly loading = signal(false);
   readonly classFilter = signal<string | null>(null);
+  readonly pageIndex = signal(0);
+  readonly pageSize = signal(10);
+  readonly pagedStudents = computed(() => {
+    const start = this.pageIndex() * this.pageSize();
+    return this.students().slice(start, start + this.pageSize());
+  });
 
   readonly columns = [
     'admissionNumber',
@@ -274,6 +283,7 @@ export class StudentsComponent implements OnInit {
     this.admin.getStudents(this.classFilter() ?? undefined).subscribe({
       next: (students) => {
         this.students.set(students);
+        this.pageIndex.set(0);
         this.loading.set(false);
       },
       error: () => {
@@ -288,11 +298,17 @@ export class StudentsComponent implements OnInit {
     this.load();
   }
 
+  onPage(event: PageEvent): void {
+    this.pageIndex.set(event.pageIndex);
+    this.pageSize.set(event.pageSize);
+  }
+
   onSearch(term: string): void {
     this.loading.set(true);
     this.admin.getStudents(this.classFilter() ?? undefined, term || undefined).subscribe({
       next: (students) => {
         this.students.set(students);
+        this.pageIndex.set(0);
         this.loading.set(false);
       },
       error: () => {
@@ -376,6 +392,27 @@ export class StudentsComponent implements OnInit {
         error: () => this.error('Could not link parent.'),
       });
     });
+  }
+
+  delete(student: Student): void {
+    openConfirm(this.dialog, {
+      title: 'Delete Student',
+      message: `Delete ${student.firstName} ${student.lastName} (${student.admissionNumber})? This also removes their scores and results.`,
+      confirmText: 'Delete',
+    })
+      .afterClosed()
+      .subscribe((confirmed?: boolean) => {
+        if (!confirmed) {
+          return;
+        }
+        this.admin.deleteStudent(student.id).subscribe({
+          next: () => {
+            this.snackBar.open('Student deleted.', 'Dismiss', { duration: 3000 });
+            this.load();
+          },
+          error: () => this.error('Could not delete student.'),
+        });
+      });
   }
 
   parentsLabel(student: Student): string {

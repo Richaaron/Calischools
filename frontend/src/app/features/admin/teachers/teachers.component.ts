@@ -1,6 +1,8 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ReactiveFormsModule, NonNullableFormBuilder, Validators } from '@angular/forms';
+import { forkJoin } from 'rxjs';
 import { MatTableModule } from '@angular/material/table';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -11,7 +13,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { AdminService } from '../../../core/services/admin.service';
-import { Teacher, TeacherRequest } from '../../../core/models';
+import { Teacher, TeacherAssignment, TeacherRequest } from '../../../core/models';
 import { openConfirm } from '../../../shared/confirm-dialog/confirm-dialog.component';
 import { PasswordDialogComponent } from '../../../shared/password-dialog/password-dialog.component';
 
@@ -97,6 +99,7 @@ export class TeacherDialogComponent {
   selector: 'app-teachers',
   imports: [
     MatTableModule,
+    MatPaginatorModule,
     MatButtonModule,
     MatIconModule,
     MatTooltipModule,
@@ -113,9 +116,16 @@ export class TeachersComponent implements OnInit {
   private readonly snackBar = inject(MatSnackBar);
 
   readonly teachers = signal<Teacher[]>([]);
+  readonly assignments = signal<Map<string, TeacherAssignment>>(new Map());
   readonly loading = signal(false);
+  readonly pageIndex = signal(0);
+  readonly pageSize = signal(10);
+  readonly pagedTeachers = computed(() => {
+    const start = this.pageIndex() * this.pageSize();
+    return this.teachers().slice(start, start + this.pageSize());
+  });
 
-  readonly columns = ['staffId', 'name', 'email', 'phone', 'actions'];
+  readonly columns = ['staffId', 'name', 'role', 'email', 'phone', 'actions'];
 
   ngOnInit(): void {
     this.load();
@@ -123,9 +133,14 @@ export class TeachersComponent implements OnInit {
 
   load(): void {
     this.loading.set(true);
-    this.admin.getTeachers().subscribe({
-      next: (teachers) => {
+    forkJoin({
+      teachers: this.admin.getTeachers(),
+      assignments: this.admin.getTeacherAssignments(),
+    }).subscribe({
+      next: ({ teachers, assignments }) => {
         this.teachers.set(teachers);
+        this.assignments.set(new Map(assignments.map((a) => [a.teacherId, a])));
+        this.pageIndex.set(0);
         this.loading.set(false);
       },
       error: () => {
@@ -133,6 +148,27 @@ export class TeachersComponent implements OnInit {
         this.error('Could not load teachers.');
       },
     });
+  }
+
+  roleFor(teacherId: string): string {
+    const assignment = this.assignments().get(teacherId);
+    const isForm = !!assignment && assignment.formClasses.length > 0;
+    const isSubject = !!assignment && assignment.subjectClasses.length > 0;
+    if (isForm && isSubject) {
+      return 'Dual Role';
+    }
+    if (isForm) {
+      return 'Form Teacher';
+    }
+    if (isSubject) {
+      return 'Subject Teacher';
+    }
+    return '—';
+  }
+
+  onPage(event: PageEvent): void {
+    this.pageIndex.set(event.pageIndex);
+    this.pageSize.set(event.pageSize);
   }
 
   create(): void {
@@ -191,6 +227,27 @@ export class TeachersComponent implements OnInit {
             );
           },
           error: () => this.error('Could not reset password.'),
+        });
+      });
+  }
+
+  delete(teacher: Teacher): void {
+    openConfirm(this.dialog, {
+      title: 'Delete Teacher',
+      message: `Delete ${teacher.firstName} ${teacher.lastName}? Their login account will also be removed and any class-subject assignments unassigned.`,
+      confirmText: 'Delete',
+    })
+      .afterClosed()
+      .subscribe((confirmed?: boolean) => {
+        if (!confirmed) {
+          return;
+        }
+        this.admin.deleteTeacher(teacher.id).subscribe({
+          next: () => {
+            this.snackBar.open('Teacher deleted.', 'Dismiss', { duration: 3000 });
+            this.load();
+          },
+          error: () => this.error('Could not delete teacher.'),
         });
       });
   }

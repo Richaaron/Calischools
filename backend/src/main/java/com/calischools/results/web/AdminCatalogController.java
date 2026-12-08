@@ -24,12 +24,14 @@ import com.calischools.results.web.dto.ClassRequest;
 import com.calischools.results.web.dto.ClassSubjectDto;
 import com.calischools.results.web.dto.ClassSubjectRequest;
 import com.calischools.results.web.dto.ClassSubjectUpdateRequest;
+import com.calischools.results.web.dto.FormTeacherRequest;
 import com.calischools.results.web.dto.GradingScaleDto;
 import com.calischools.results.web.dto.GradingScaleUpdateRequest;
 import com.calischools.results.web.dto.SessionDto;
 import com.calischools.results.web.dto.SessionRequest;
 import com.calischools.results.web.dto.SubjectDto;
 import com.calischools.results.web.dto.SubjectRequest;
+import com.calischools.results.web.dto.TeacherAssignmentDto;
 import com.calischools.results.web.dto.TermDto;
 import com.calischools.results.web.dto.TermRequest;
 import jakarta.validation.Valid;
@@ -46,7 +48,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -215,6 +220,48 @@ public class AdminCatalogController {
         }
         schoolClassRepository.deleteById(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/classes/{id}/form-teacher")
+    public ClassDto setFormTeacher(@PathVariable UUID id, @RequestBody FormTeacherRequest request) {
+        SchoolClass schoolClass = schoolClassRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Class not found"));
+        if (request.teacherId() == null) {
+            schoolClass.setFormTeacher(null);
+        } else {
+            Teacher teacher = teacherRepository.findById(request.teacherId())
+                    .orElseThrow(() -> new NotFoundException("Teacher not found"));
+            schoolClass.setFormTeacher(teacher);
+        }
+        schoolClassRepository.save(schoolClass);
+        return Mapper.classDto(schoolClass);
+    }
+
+    // ---------------- Teacher assignments ----------------
+
+    @GetMapping("/teachers/assignments")
+    public List<TeacherAssignmentDto> teacherAssignments() {
+        Map<UUID, List<String>> formClasses = new LinkedHashMap<>();
+        for (SchoolClass schoolClass : schoolClassRepository.findAllByOrderByLevelAsc()) {
+            Teacher formTeacher = schoolClass.getFormTeacher();
+            if (formTeacher != null) {
+                formClasses.computeIfAbsent(formTeacher.getId(), key -> new ArrayList<>()).add(schoolClass.getName());
+            }
+        }
+        Map<UUID, List<String>> subjectClasses = new LinkedHashMap<>();
+        for (ClassSubject classSubject : classSubjectRepository.findAll()) {
+            Teacher teacher = classSubject.getTeacher();
+            if (teacher != null && classSubject.getSchoolClass() != null) {
+                subjectClasses.computeIfAbsent(teacher.getId(), key -> new ArrayList<>())
+                        .add(classSubject.getSchoolClass().getName());
+            }
+        }
+        return teacherRepository.findAllByOrderByFirstNameAsc().stream()
+                .map(teacher -> new TeacherAssignmentDto(
+                        teacher.getId(),
+                        formClasses.getOrDefault(teacher.getId(), List.of()),
+                        subjectClasses.getOrDefault(teacher.getId(), List.of())))
+                .toList();
     }
 
     // ---------------- Subjects ----------------

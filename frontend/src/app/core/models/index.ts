@@ -10,3 +10,4 @@ export * from './result.model';
 export * from './report-card.model';
 export * from './score-sheet.model';
 export * from './form-class.model';
+export * from './admin-stats.model';

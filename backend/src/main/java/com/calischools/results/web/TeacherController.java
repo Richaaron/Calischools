@@ -9,8 +9,11 @@ import com.calischools.results.domain.Term;
 import com.calischools.results.domain.TermResult;
 import com.calischools.results.domain.embed.AffectiveRatings;
 import com.calischools.results.domain.embed.PsychomotorRatings;
+import com.calischools.results.domain.enums.SchoolSection;
+import com.calischools.results.exception.BusinessException;
 import com.calischools.results.exception.NotFoundException;
 import com.calischools.results.repository.ClassSubjectRepository;
+import com.calischools.results.repository.ParentStudentRepository;
 import com.calischools.results.repository.SchoolClassRepository;
 import com.calischools.results.repository.ScoreRepository;
 import com.calischools.results.repository.StudentRepository;
@@ -19,6 +22,7 @@ import com.calischools.results.repository.TermRepository;
 import com.calischools.results.repository.TermResultRepository;
 import com.calischools.results.security.SecurityUtils;
 import com.calischools.results.security.UserPrincipal;
+import com.calischools.results.service.AccountProvisioningService;
 import com.calischools.results.service.GradeInfo;
 import com.calischools.results.service.Mapper;
 import com.calischools.results.service.ScoringService;
@@ -33,12 +37,17 @@ import com.calischools.results.web.dto.ScoreSheetDto;
 import com.calischools.results.web.dto.ScoreSheetRowDto;
 import com.calischools.results.web.dto.ScoreSheetSubmitRequest;
 import com.calischools.results.web.dto.ScoreSheetSubmitRow;
+import com.calischools.results.web.dto.StudentDto;
+import com.calischools.results.web.dto.StudentRequest;
 import com.calischools.results.web.dto.TeacherDto;
 import com.calischools.results.web.dto.TermResultRequest;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -59,33 +68,79 @@ public class TeacherController {
     private final ClassSubjectRepository classSubjectRepository;
     private final SchoolClassRepository schoolClassRepository;
     private final StudentRepository studentRepository;
+    private final ParentStudentRepository parentStudentRepository;
     private final TermRepository termRepository;
     private final ScoreRepository scoreRepository;
     private final TermResultRepository termResultRepository;
     private final ScoringService scoringService;
+    private final AccountProvisioningService accountProvisioningService;
 
     public TeacherController(TeacherRepository teacherRepository,
                              ClassSubjectRepository classSubjectRepository,
                              SchoolClassRepository schoolClassRepository,
                              StudentRepository studentRepository,
+                             ParentStudentRepository parentStudentRepository,
                              TermRepository termRepository,
                              ScoreRepository scoreRepository,
                              TermResultRepository termResultRepository,
-                             ScoringService scoringService) {
+                             ScoringService scoringService,
+                             AccountProvisioningService accountProvisioningService) {
         this.teacherRepository = teacherRepository;
         this.classSubjectRepository = classSubjectRepository;
         this.schoolClassRepository = schoolClassRepository;
         this.studentRepository = studentRepository;
+        this.parentStudentRepository = parentStudentRepository;
         this.termRepository = termRepository;
         this.scoreRepository = scoreRepository;
         this.termResultRepository = termResultRepository;
         this.scoringService = scoringService;
+        this.accountProvisioningService = accountProvisioningService;
     }
 
     private Teacher currentTeacher() {
         UserPrincipal principal = SecurityUtils.currentPrincipal();
         return teacherRepository.findByUser_Id(principal.getUser().getId())
                 .orElseThrow(() -> new NotFoundException("Teacher profile not found"));
+    }
+
+    private void assertAssigned(ClassSubject classSubject) {
+        Teacher teacher = currentTeacher();
+        boolean assignedSubject = classSubject.getTeacher() != null
+                && classSubject.getTeacher().getId().equals(teacher.getId());
+        if (!assignedSubject && !isPrimaryFormTeacher(teacher, classSubject.getSchoolClass())) {
+            throw new BusinessException("You are not assigned to this class subject");
+        }
+    }
+
+    /**
+     * True when the teacher is the form (class) teacher of a PRIMARY class. In primary
+     * school a class teacher covers every subject for their class.
+     */
+    private boolean isPrimaryFormTeacher(Teacher teacher, SchoolClass schoolClass) {
+        return schoolClass != null
+                && schoolClass.getSchoolSection() == SchoolSection.PRIMARY
+                && schoolClass.getFormTeacher() != null
+                && schoolClass.getFormTeacher().getId().equals(teacher.getId());
+    }
+
+    private boolean isFormTeacher(Teacher teacher, SchoolClass schoolClass) {
+        return schoolClass != null
+                && schoolClass.getFormTeacher() != null
+                && schoolClass.getFormTeacher().getId().equals(teacher.getId());
+    }
+
+    /** Classes the teacher can act on: their subject classes plus any class they are the form teacher of. */
+    private List<SchoolClass> teacherClasses(Teacher teacher) {
+        Map<UUID, SchoolClass> classes = new LinkedHashMap<>();
+        for (ClassSubject cs : classSubjectRepository.findByTeacher_Id(teacher.getId())) {
+            classes.put(cs.getSchoolClass().getId(), cs.getSchoolClass());
+        }
+        for (SchoolClass sc : schoolClassRepository.findAllByOrderByLevelAsc()) {
+            if (isFormTeacher(teacher, sc)) {
+                classes.put(sc.getId(), sc);
+            }
+        }
+        return new ArrayList<>(classes.values());
     }
 
     @GetMapping("/profile")
@@ -96,16 +151,19 @@ public class TeacherController {
     @GetMapping("/classes")
     public List<ClassDto> classes() {
         Teacher teacher = currentTeacher();
-        Map<UUID, SchoolClass> classes = new LinkedHashMap<>();
-        for (ClassSubject cs : classSubjectRepository.findByTeacher_Id(teacher.getId())) {
-            classes.put(cs.getSchoolClass().getId(), cs.getSchoolClass());
-        }
-        return classes.values().stream().map(Mapper::classDto).toList();
+        return teacherClasses(teacher).stream().map(Mapper::classDto).toList();
     }
 
     @GetMapping("/class-subjects")
     public List<ClassSubjectDto> classSubjects(@RequestParam UUID classId) {
         Teacher teacher = currentTeacher();
+        SchoolClass schoolClass = schoolClassRepository.findById(classId).orElse(null);
+        // Primary form teachers cover every subject in their class.
+        if (isPrimaryFormTeacher(teacher, schoolClass)) {
+            return classSubjectRepository.findBySchoolClass_Id(classId).stream()
+                    .map(Mapper::classSubjectDto)
+                    .toList();
+        }
         return classSubjectRepository.findByTeacher_Id(teacher.getId()).stream()
                 .filter(cs -> cs.getSchoolClass().getId().equals(classId))
                 .map(Mapper::classSubjectDto)
@@ -116,6 +174,7 @@ public class TeacherController {
     public ScoreSheetDto scoreSheet(@RequestParam UUID classSubjectId, @RequestParam UUID termId) {
         ClassSubject classSubject = classSubjectRepository.findById(classSubjectId)
                 .orElseThrow(() -> new NotFoundException("Class subject not found"));
+        assertAssigned(classSubject);
         Term term = termRepository.findById(termId)
                 .orElseThrow(() -> new NotFoundException("Term not found"));
         return buildSheet(classSubject, term);
@@ -126,6 +185,7 @@ public class TeacherController {
     public ScoreSheetDto saveScoreSheet(@Valid @RequestBody ScoreSheetSubmitRequest request) {
         ClassSubject classSubject = classSubjectRepository.findById(request.classSubjectId())
                 .orElseThrow(() -> new NotFoundException("Class subject not found"));
+        assertAssigned(classSubject);
         Term term = termRepository.findById(request.termId())
                 .orElseThrow(() -> new NotFoundException("Term not found"));
         if (request.rows() != null) {
@@ -192,15 +252,12 @@ public class TeacherController {
                 .orElseThrow(() -> new NotFoundException("Term not found"));
 
         SchoolClass schoolClass = null;
-        List<ClassSubject> mySubjects = classSubjectRepository.findByTeacher_Id(teacher.getId());
+        List<SchoolClass> myClasses = teacherClasses(teacher);
         if (classId != null) {
-            boolean accessible = mySubjects.stream().anyMatch(cs -> cs.getSchoolClass().getId().equals(classId));
-            if (accessible) {
-                schoolClass = schoolClassRepository.findById(classId).orElse(null);
-            }
+            schoolClass = myClasses.stream().filter(c -> c.getId().equals(classId)).findFirst().orElse(null);
         }
-        if (schoolClass == null && !mySubjects.isEmpty()) {
-            schoolClass = mySubjects.get(0).getSchoolClass();
+        if (schoolClass == null && !myClasses.isEmpty()) {
+            schoolClass = myClasses.get(0);
         }
         if (schoolClass == null) {
             return List.of();
@@ -303,6 +360,60 @@ public class TeacherController {
                         tr.getPrincipalRemark()))
                 .toList();
         return ResponseEntity.ok(rows);
+    }
+
+    // ---------------- Students (teacher-managed, own classes only) ----------------
+
+    @GetMapping("/students")
+    public List<StudentDto> students(@RequestParam(required = false) UUID classId) {
+        Teacher teacher = currentTeacher();
+        List<SchoolClass> myClasses = teacherClasses(teacher);
+        if (classId != null) {
+            if (myClasses.stream().noneMatch(c -> c.getId().equals(classId))) {
+                throw new BusinessException("You do not have access to this class");
+            }
+            SchoolClass schoolClass = schoolClassRepository.findById(classId)
+                    .orElseThrow(() -> new NotFoundException("Class not found"));
+            return toStudentDtos(studentRepository.findBySchoolClass(schoolClass));
+        }
+        List<StudentDto> students = new ArrayList<>();
+        for (SchoolClass schoolClass : myClasses) {
+            students.addAll(toStudentDtos(studentRepository.findBySchoolClass(schoolClass)));
+        }
+        return students;
+    }
+
+    @PostMapping("/students")
+    public ResponseEntity<StudentDto> createStudent(@Valid @RequestBody StudentRequest request) {
+        requireClassAccess(currentTeacher(), request.schoolClassId());
+        return ResponseEntity.status(HttpStatus.CREATED).body(accountProvisioningService.createStudent(request));
+    }
+
+    @DeleteMapping("/students/{id}")
+    @Transactional
+    public ResponseEntity<Void> deleteStudent(@PathVariable UUID id) {
+        Teacher teacher = currentTeacher();
+        Student student = studentRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Student not found"));
+        requireClassAccess(teacher, student.getSchoolClass() == null ? null : student.getSchoolClass().getId());
+        // Remove dependent records first to satisfy foreign keys.
+        scoreRepository.deleteAll(scoreRepository.findByStudent(student));
+        termResultRepository.deleteAll(termResultRepository.findByStudent(student));
+        parentStudentRepository.deleteAll(parentStudentRepository.findByStudent(student));
+        studentRepository.delete(student);
+        return ResponseEntity.noContent().build();
+    }
+
+    private void requireClassAccess(Teacher teacher, UUID classId) {
+        if (classId == null || teacherClasses(teacher).stream().noneMatch(c -> c.getId().equals(classId))) {
+            throw new BusinessException("You do not have access to this class");
+        }
+    }
+
+    private List<StudentDto> toStudentDtos(List<Student> students) {
+        return students.stream()
+                .map(student -> Mapper.studentDto(student, parentStudentRepository.findByStudent_Id(student.getId())))
+                .toList();
     }
 
     private String fullName(Student student) {

@@ -6,7 +6,6 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ParentService } from '../../../core/services/parent.service';
 import { Child } from '../../../core/models';
-import { BabylonSceneComponent } from '../../../shared/babylon-scene/babylon-scene.component';
 
 @Component({
   selector: 'app-parent-dashboard',
@@ -16,11 +15,9 @@ import { BabylonSceneComponent } from '../../../shared/babylon-scene/babylon-sce
     MatIconModule,
     MatButtonModule,
     MatProgressSpinnerModule,
-    BabylonSceneComponent,
   ],
   template: `
     <section class="dash-hero">
-      <app-babylon-scene scene="orbit" />
       <div class="dash-hero-text">
         <span class="dash-eyebrow">Parent</span>
         <h1>My Children</h1>

@@ -37,7 +37,7 @@ export interface StudentRequest {
   dateOfBirth: string;
   admissionNumber: string;
   schoolClassId: string;
-  parent: ParentRequest;
+  parent?: ParentRequest;
 }
 
 export interface LinkParentRequest {

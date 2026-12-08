@@ -20,3 +20,10 @@ spring:
 app:
   cors:
     allowed-origins: "*"
+  jwt:
+    # Dev-only fallback so the app runs out of the box. Never use this value in production.
+    secret: ${APP_JWT_SECRET:Q2FsaVNjaG9vbHNSZXN1bHRNYW5hZ2VtZW50Snd0U2VjcmV0S2V5MjAyNUNhbGlTY2hvb2xzU3VwZXJTZWNyZXRMb25nVmFsdWU=}
+  seed:
+    admin:
+      # Dev-only fallback; production must provide ADMIN_PASSWORD.
+      password: ${ADMIN_PASSWORD:Admin@123}

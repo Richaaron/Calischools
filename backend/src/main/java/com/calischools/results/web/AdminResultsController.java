@@ -12,12 +12,14 @@ import com.calischools.results.repository.TermResultRepository;
 import com.calischools.results.service.ReportCardService;
 import com.calischools.results.service.ScoringService;
 import com.calischools.results.web.dto.ClassTermRequest;
+import com.calischools.results.web.dto.PrincipalRemarkRequest;
 import com.calischools.results.web.dto.ReportCardDto;
 import com.calischools.results.web.dto.ResultRowDto;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -86,6 +88,26 @@ public class AdminResultsController {
                 termResultRepository.save(tr);
             });
         }
+    }
+
+    @PostMapping("/results/principal-remark")
+    @Transactional
+    public ResultRowDto savePrincipalRemark(@Valid @RequestBody PrincipalRemarkRequest request) {
+        Student student = studentRepository.findById(request.studentId())
+                .orElseThrow(() -> new NotFoundException("Student not found"));
+        Term term = termRepository.findById(request.termId())
+                .orElseThrow(() -> new NotFoundException("Term not found"));
+        TermResult termResult = termResultRepository.findByStudentAndTerm(student, term)
+                .orElseGet(() -> {
+                    TermResult tr = new TermResult();
+                    tr.setStudent(student);
+                    tr.setTerm(term);
+                    tr.setPublished(false);
+                    return tr;
+                });
+        termResult.setPrincipalRemark(request.principalRemark());
+        termResultRepository.save(termResult);
+        return toRow(termResult);
     }
 
     @GetMapping("/students/{id}/report-card")
