@@ -168,23 +168,24 @@ public class DataSeeder implements CommandLineRunner {
         // JSS
         addSubject("JSS-ENG", "English Studies", SchoolSection.JUNIOR_SECONDARY, Department.NONE);
         addSubject("JSS-MTH", "Mathematics", SchoolSection.JUNIOR_SECONDARY, Department.NONE);
-        addSubject("JSS-BSC", "Basic Science", SchoolSection.JUNIOR_SECONDARY, Department.SCIENCE);
-        addSubject("JSS-BTE", "Basic Technology", SchoolSection.JUNIOR_SECONDARY, Department.SCIENCE);
+        addSubject("JSS-BSC", "Intermediate Science", SchoolSection.JUNIOR_SECONDARY, Department.SCIENCE);
         addSubject("JSS-BUS", "Business Studies", SchoolSection.JUNIOR_SECONDARY, Department.COMMERCIAL);
-        addSubject("JSS-SOS", "Social Studies", SchoolSection.JUNIOR_SECONDARY, Department.NONE);
-        addSubject("JSS-CIV", "Civic Education", SchoolSection.JUNIOR_SECONDARY, Department.NONE);
-        addSubject("JSS-AGR", "Agricultural Science", SchoolSection.JUNIOR_SECONDARY, Department.SCIENCE);
-        addSubject("JSS-HEC", "Home Economics", SchoolSection.JUNIOR_SECONDARY, Department.NONE);
+        addSubject("JSS-CIV", "Social and Citizenship Studies", SchoolSection.JUNIOR_SECONDARY, Department.NONE);
+        addSubject("JSS-AGR", "Pre-vocational Studies", SchoolSection.JUNIOR_SECONDARY, Department.NONE);
+        addSubject("JSS-HIS", "History", SchoolSection.JUNIOR_SECONDARY, Department.ARTS);
         addSubject("JSS-CRS", "CRS", SchoolSection.JUNIOR_SECONDARY, Department.ARTS);
         addSubject("JSS-NGL", "Nigerian Language", SchoolSection.JUNIOR_SECONDARY, Department.NONE);
-        addSubject("JSS-CMP", "Computer Studies", SchoolSection.JUNIOR_SECONDARY, Department.SCIENCE);
+        addSubject("JSS-CMP", "Digital Technology", SchoolSection.JUNIOR_SECONDARY, Department.SCIENCE);
         addSubject("JSS-PHE", "Physical & Health Education", SchoolSection.JUNIOR_SECONDARY, Department.NONE);
         addSubject("JSS-CCA", "Cultural & Creative Arts", SchoolSection.JUNIOR_SECONDARY, Department.NONE);
 
         // SSS
         addSubject("SSS-ENG", "English Language", SchoolSection.SENIOR_SECONDARY, Department.NONE);
         addSubject("SSS-MTH", "Mathematics", SchoolSection.SENIOR_SECONDARY, Department.NONE);
-        addSubject("SSS-CIV", "Civic Education", SchoolSection.SENIOR_SECONDARY, Department.NONE);
+        addSubject("SSS-CIV", "Citizenship and Heritage Studies", SchoolSection.SENIOR_SECONDARY, Department.NONE);
+        addSubject("SSS-DTC", "Digital Technology", SchoolSection.SENIOR_SECONDARY, Department.SCIENCE);
+        addSubject("SSS-NGH", "Nigeria History", SchoolSection.SENIOR_SECONDARY, Department.ARTS);
+        addSubject("SSS-HIS", "History", SchoolSection.SENIOR_SECONDARY, Department.ARTS);
         addSubject("SSS-BIO", "Biology", SchoolSection.SENIOR_SECONDARY, Department.SCIENCE);
         addSubject("SSS-CHE", "Chemistry", SchoolSection.SENIOR_SECONDARY, Department.SCIENCE);
         addSubject("SSS-PHY", "Physics", SchoolSection.SENIOR_SECONDARY, Department.SCIENCE);
