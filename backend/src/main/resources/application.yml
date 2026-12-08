@@ -1,0 +1,25 @@
+server:
+  port: 8080
+
+spring:
+  profiles:
+    active: dev
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+app:
+  jwt:
+    secret: "Q2FsaVNjaG9vbHNSZXN1bHRNYW5hZ2VtZW50Snd0U2VjcmV0S2V5MjAyNUNhbGlTY2hvb2xzU3VwZXJTZWNyZXRMb25nVmFsdWU="
+    expiration-ms: 86400000
+  school:
+    name: "Cali Schools"
+  cors:
+    allowed-origins: "http://localhost:4200"

@@ -1,0 +1,52 @@
+<mat-toolbar class="app-toolbar">
+  <button
+    mat-icon-button
+    class="menu-btn"
+    aria-label="Toggle navigation"
+    (click)="sidenav.toggle()"
+  >
+    <mat-icon>menu</mat-icon>
+  </button>
+  <span class="brand">
+    <span class="brand-mark"><mat-icon>school</mat-icon></span>
+    <span class="brand-name">Cali Schools</span>
+  </span>
+  <span class="spacer"></span>
+  <span class="user-name">
+    <mat-icon class="user-icon">account_circle</mat-icon>
+    {{ displayName() }}
+  </span>
+  <button mat-button class="logout-btn" (click)="logout()">
+    <mat-icon>logout</mat-icon>
+    <span class="logout-label">Logout</span>
+  </button>
+</mat-toolbar>
+
+<mat-sidenav-container class="app-container">
+  <mat-sidenav
+    #sidenav
+    class="app-sidenav"
+    [mode]="isHandset() ? 'over' : 'side'"
+    [opened]="!isHandset()"
+  >
+    <mat-nav-list>
+      @for (item of navItems(); track item.route) {
+        <a
+          mat-list-item
+          [routerLink]="item.route"
+          routerLinkActive="active-link"
+          (click)="isHandset() ? sidenav.close() : null"
+        >
+          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+          <span matListItemTitle>{{ item.label }}</span>
+        </a>
+      }
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="app-content">
+    <div class="content-inner">
+      <router-outlet />
+    </div>
+  </mat-sidenav-content>
+</mat-sidenav-container>

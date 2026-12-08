@@ -1,0 +1,122 @@
+<div class="page-header">
+  <h1>Form Class</h1>
+  <button
+    mat-stroked-button
+    color="primary"
+    [disabled]="recomputing() || !selectedClassId() || !termId()"
+    (click)="recompute()"
+  >
+    <mat-icon>refresh</mat-icon>
+    {{ recomputing() ? 'Recomputing…' : 'Recompute Results' }}
+  </button>
+</div>
+
+<mat-card class="filter-card">
+  <mat-card-content>
+    <div class="filter-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Class</mat-label>
+        <mat-select [value]="selectedClassId()" (selectionChange)="onClassChange($event.value)">
+          @for (schoolClass of classes(); track schoolClass.id) {
+            <mat-option [value]="schoolClass.id">{{ schoolClass.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Session</mat-label>
+        <mat-select
+          [value]="selectedSessionId()"
+          (selectionChange)="onSessionChange($event.value)"
+        >
+          @for (session of sessions(); track session.id) {
+            <mat-option [value]="session.id">{{ session.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Term</mat-label>
+        <mat-select
+          [value]="termId()"
+          [disabled]="!selectedSessionId()"
+          (selectionChange)="onTermChange($event.value)"
+        >
+          @for (term of terms(); track term.id) {
+            <mat-option [value]="term.id">{{ term.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </mat-card-content>
+</mat-card>
+
+@if (loading()) {
+  <div class="spinner-container"><mat-spinner diameter="36"></mat-spinner></div>
+} @else if (rows().length === 0) {
+  <div class="empty-state">Select a class and term to load students.</div>
+} @else {
+  <div class="students">
+    @for (row of rows(); track row.studentId) {
+      <mat-card class="student-card">
+        <mat-card-header>
+          <mat-card-title>{{ row.studentName }}</mat-card-title>
+          <mat-card-subtitle>
+            {{ row.admissionNumber }}
+            @if (row.classSize) {
+              &bull; Position {{ row.position }} of {{ row.classSize }}
+            }
+          </mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="traits-grid">
+            <div class="trait-group">
+              <h4>Affective Domain</h4>
+              @for (trait of affectiveTraits; track trait.key) {
+                <div class="trait-row">
+                  <span>{{ trait.label }}</span>
+                  <mat-form-field appearance="outline" class="trait-select" subscriptSizing="dynamic">
+                    <mat-select [(ngModel)]="row.affective[trait.key]">
+                      @for (option of ratingOptions; track option) {
+                        <mat-option [value]="option">{{ option }}</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+              }
+            </div>
+
+            <div class="trait-group">
+              <h4>Psychomotor Domain</h4>
+              @for (trait of psychomotorTraits; track trait.key) {
+                <div class="trait-row">
+                  <span>{{ trait.label }}</span>
+                  <mat-form-field appearance="outline" class="trait-select" subscriptSizing="dynamic">
+                    <mat-select [(ngModel)]="row.psychomotor[trait.key]">
+                      @for (option of ratingOptions; track option) {
+                        <mat-option [value]="option">{{ option }}</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+              }
+            </div>
+          </div>
+
+          <mat-divider class="remark-divider"></mat-divider>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Class Teacher's Remark</mat-label>
+            <textarea matInput rows="2" [(ngModel)]="row.classTeacherRemark"></textarea>
+          </mat-form-field>
+        </mat-card-content>
+        <mat-card-actions align="end">
+          <button mat-flat-button color="primary" [disabled]="row.saving" (click)="saveRow(row)">
+            <mat-icon>save</mat-icon>
+            {{ row.saving ? 'Saving…' : 'Save' }}
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    }
+  </div>
+}

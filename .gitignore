@@ -1,0 +1,26 @@
+# ---- Java / Maven ----
+target/
+*.class
+hs_err_pid*
+
+# ---- Node / Angular ----
+node_modules/
+dist/
+.angular/
+npm-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# ---- IDE / Editors ----
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
+
+# ---- Env / secrets ----
+.env
+*.local

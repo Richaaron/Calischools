@@ -1,0 +1,57 @@
+<div class="page-header no-print">
+  <h1>Child's Report Card</h1>
+  <a mat-stroked-button routerLink="/parent/dashboard">
+    <mat-icon>arrow_back</mat-icon>
+    Back
+  </a>
+</div>
+
+<mat-card class="filter-card no-print">
+  <mat-card-content>
+    <div class="filter-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Session</mat-label>
+        <mat-select
+          [value]="selectedSessionId()"
+          (selectionChange)="onSessionChange($event.value)"
+        >
+          @for (session of sessions(); track session.id) {
+            <mat-option [value]="session.id">{{ session.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Term</mat-label>
+        <mat-select
+          [value]="termId()"
+          [disabled]="!selectedSessionId()"
+          (selectionChange)="onTermChange($event.value)"
+        >
+          @for (term of terms(); track term.id) {
+            <mat-option [value]="term.id">{{ term.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <button
+        mat-stroked-button
+        color="primary"
+        class="download-btn"
+        [disabled]="downloading() || !card()"
+        (click)="downloadPdf()"
+      >
+        <mat-icon>download</mat-icon>
+        {{ downloading() ? 'Downloading…' : 'Download PDF' }}
+      </button>
+    </div>
+  </mat-card-content>
+</mat-card>
+
+@if (loading()) {
+  <div class="spinner-container"><mat-spinner diameter="36"></mat-spinner></div>
+} @else if (card()) {
+  <app-report-card [card]="card()"></app-report-card>
+} @else {
+  <div class="empty-state">Select a session and term to view your child's report card.</div>
+}

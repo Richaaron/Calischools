@@ -1,0 +1,168 @@
+import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
+import { BabylonSceneComponent } from '../../../shared/babylon-scene/babylon-scene.component';
+
+interface DashboardLink {
+  label: string;
+  route: string;
+  icon: string;
+  description: string;
+}
+
+@Component({
+  selector: 'app-admin-dashboard',
+  imports: [RouterLink, MatCardModule, MatIconModule, BabylonSceneComponent],
+  template: `
+    <section class="dash-hero">
+      <app-babylon-scene scene="shapes" />
+      <div class="dash-hero-text">
+        <span class="dash-eyebrow">Administration</span>
+        <h1>Admin Dashboard</h1>
+        <p>Set up sessions, staff, students and publish results.</p>
+      </div>
+    </section>
+
+    <div class="grid-cards">
+      @for (link of links; track link.route) {
+        <mat-card class="stat-card dashboard-link" [routerLink]="link.route">
+          <mat-card-content>
+            <div class="link-icon">
+              <mat-icon>{{ link.icon }}</mat-icon>
+            </div>
+            <h3>{{ link.label }}</h3>
+            <p>{{ link.description }}</p>
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
+  `,
+  styles: [
+    `
+      .dash-hero {
+        position: relative;
+        overflow: hidden;
+        min-height: 190px;
+        margin-bottom: 24px;
+        border-radius: 22px;
+        display: flex;
+        align-items: center;
+        padding: 28px 32px;
+        color: #eef3ff;
+        background:
+          radial-gradient(120% 130% at 12% 10%, #1d3a8f 0%, transparent 55%),
+          linear-gradient(150deg, #0a1436 0%, #132456 55%, #0c1c46 100%);
+        box-shadow: 0 20px 45px rgba(16, 33, 84, 0.28);
+      }
+      .dash-hero-text {
+        position: relative;
+        z-index: 2;
+        max-width: 520px;
+      }
+      .dash-eyebrow {
+        display: inline-block;
+        font-size: 0.72rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: #9fb6f2;
+        margin-bottom: 6px;
+      }
+      .dash-hero h1 {
+        margin: 0 0 6px;
+        font-size: clamp(1.6rem, 2.4vw, 2.1rem);
+        font-weight: 800;
+      }
+      .dash-hero p {
+        margin: 0;
+        color: #c4d2f5;
+      }
+      .dashboard-link {
+        cursor: pointer;
+        transition: box-shadow 0.22s ease, transform 0.22s ease, border-color 0.22s ease;
+        border: 1px solid transparent;
+      }
+      .dashboard-link:hover {
+        box-shadow: 0 14px 30px rgba(20, 44, 110, 0.16);
+        transform: translateY(-4px);
+        border-color: rgba(47, 107, 255, 0.25);
+      }
+      .link-icon {
+        width: 48px;
+        height: 48px;
+        display: grid;
+        place-items: center;
+        border-radius: 14px;
+        background: linear-gradient(140deg, #e7efff, #d4e2ff);
+        color: #1240b8;
+        margin-bottom: 12px;
+      }
+      .link-icon mat-icon {
+        font-size: 26px;
+        width: 26px;
+        height: 26px;
+      }
+      .dashboard-link h3 {
+        margin: 0 0 4px;
+        font-size: 1.05rem;
+      }
+      .dashboard-link p {
+        margin: 0;
+        color: var(--mat-sys-on-surface-variant);
+        font-size: 0.85rem;
+      }
+    `,
+  ],
+})
+export class AdminDashboardComponent {
+  readonly links: DashboardLink[] = [
+    {
+      label: 'Academic Sessions',
+      route: '/admin/sessions',
+      icon: 'event',
+      description: 'Manage sessions and their terms',
+    },
+    {
+      label: 'Classes',
+      route: '/admin/classes',
+      icon: 'class',
+      description: 'Nursery, Primary and Secondary classes',
+    },
+    {
+      label: 'Subjects',
+      route: '/admin/subjects',
+      icon: 'menu_book',
+      description: 'Subjects by section and department',
+    },
+    {
+      label: 'Class Subjects',
+      route: '/admin/class-subjects',
+      icon: 'assignment',
+      description: 'Assign subjects and teachers to classes',
+    },
+    {
+      label: 'Grading Scales',
+      route: '/admin/grading-scales',
+      icon: 'grading',
+      description: 'Grade bands per school section',
+    },
+    {
+      label: 'Teachers',
+      route: '/admin/teachers',
+      icon: 'person',
+      description: 'Create teachers and reset passwords',
+    },
+    {
+      label: 'Students',
+      route: '/admin/students',
+      icon: 'groups',
+      description: 'Enroll students and link parents',
+    },
+    {
+      label: 'Results',
+      route: '/admin/results',
+      icon: 'assessment',
+      description: 'View, publish and export results',
+    },
+  ];
+}

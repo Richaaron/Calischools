@@ -1,0 +1,31 @@
+.score-input {
+  width: 80px;
+  padding: 6px 8px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 6px;
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+.score-input:focus {
+  outline: 2px solid var(--mat-sys-primary, #1c62eb);
+  border-color: transparent;
+}
+
+.sheet-meta {
+  margin-bottom: 12px;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.9rem;
+}
+
+.grade-badge {
+  display: inline-block;
+  min-width: 32px;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: var(--mat-sys-secondary-container, #e6e9f5);
+  color: var(--mat-sys-on-secondary-container, #1a1b22);
+  font-weight: 600;
+  font-size: 0.8rem;
+  text-align: center;
+}

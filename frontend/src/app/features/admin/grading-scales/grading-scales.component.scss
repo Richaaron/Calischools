@@ -1,0 +1,40 @@
+.header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.scale-header,
+.scale-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr 2fr 48px;
+  gap: 12px;
+  align-items: center;
+}
+
+.scale-header {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--mat-sys-on-surface-variant);
+  padding: 0 4px 4px;
+}
+
+.scale-row mat-form-field {
+  width: 100%;
+}
+
+.scale-row {
+  padding-bottom: 4px;
+}
+
+@media (max-width: 720px) {
+  .scale-header {
+    display: none;
+  }
+
+  .scale-row {
+    grid-template-columns: 1fr 1fr;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+  }
+}

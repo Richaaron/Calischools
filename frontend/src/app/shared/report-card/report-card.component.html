@@ -1,0 +1,100 @@
+@if (card) {
+  <div class="report-card-sheet" id="print-section">
+    <div class="rc-header">
+      <div class="rc-school">{{ card.schoolName || 'Cali Schools' }}</div>
+      <div class="rc-subtitle">Termly Report Card</div>
+      <div class="rc-subtitle">
+        {{ card.sessionName }} &bull; {{ card.termName }}
+        @if (!card.published) {
+          <em>&nbsp;(Not published)</em>
+        }
+      </div>
+    </div>
+
+    <div class="rc-meta">
+      <div><span>Student:</span> {{ card.studentName }}</div>
+      <div><span>Admission No:</span> {{ card.admissionNumber }}</div>
+      <div><span>Class:</span> {{ card.className }}</div>
+      <div><span>Section:</span> {{ card.schoolSection }}</div>
+      <div><span>Subjects:</span> {{ card.subjectCount }}</div>
+      <div><span>Total Score:</span> {{ card.totalScore }}</div>
+      <div><span>Average:</span> {{ card.average }}</div>
+      <div><span>Position:</span> {{ card.position }} of {{ card.classSize }}</div>
+    </div>
+
+    <table class="rc-table">
+      <thead>
+        <tr>
+          <th>Subject</th>
+          <th>1st CA</th>
+          <th>2nd CA</th>
+          <th>Exam</th>
+          <th>Total</th>
+          <th>Grade</th>
+          <th>Remark</th>
+          <th>Pos.</th>
+          <th>Class Avg</th>
+          <th>Highest</th>
+          <th>Lowest</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (line of card.lines; track line.subjectId) {
+          <tr>
+            <td class="subject-name">{{ line.subjectName }}</td>
+            <td>{{ line.firstCa }}</td>
+            <td>{{ line.secondCa }}</td>
+            <td>{{ line.exam }}</td>
+            <td>{{ line.total }}</td>
+            <td>{{ line.grade }}</td>
+            <td>{{ line.remark }}</td>
+            <td>{{ line.subjectPosition }}</td>
+            <td>{{ line.classAverage }}</td>
+            <td>{{ line.highest }}</td>
+            <td>{{ line.lowest }}</td>
+          </tr>
+        }
+        @if (card.lines.length === 0) {
+          <tr>
+            <td colspan="11">No subject results available.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <div class="rc-traits">
+      <div>
+        <strong>Affective Domain</strong>
+        <ul>
+          @for (item of affectiveEntries(card.affective); track item.label) {
+            <li><span>{{ item.label }}</span><span>{{ item.value }} / 5</span></li>
+          }
+        </ul>
+      </div>
+      <div>
+        <strong>Psychomotor Domain</strong>
+        <ul>
+          @for (item of psychomotorEntries(card.psychomotor); track item.label) {
+            <li><span>{{ item.label }}</span><span>{{ item.value }} / 5</span></li>
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div class="rc-remarks">
+      <p><strong>Class Teacher's Remark:</strong> {{ card.classTeacherRemark || '—' }}</p>
+      <p><strong>Principal's Remark:</strong> {{ card.principalRemark || '—' }}</p>
+    </div>
+  </div>
+
+  @if (showToolbar) {
+    <div class="rc-toolbar no-print">
+      <button mat-stroked-button color="primary" (click)="print()">
+        <mat-icon>print</mat-icon>
+        Print
+      </button>
+    </div>
+  }
+} @else {
+  <div class="empty-state">No report card data.</div>
+}

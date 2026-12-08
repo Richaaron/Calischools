@@ -1,0 +1,53 @@
+<div class="page-header">
+  <h1>Teachers</h1>
+  <button mat-flat-button color="primary" (click)="create()">
+    <mat-icon>add</mat-icon>
+    New Teacher
+  </button>
+</div>
+
+<mat-card>
+  <mat-card-content>
+    @if (loading()) {
+      <div class="spinner-container"><mat-spinner diameter="36"></mat-spinner></div>
+    } @else {
+      <div class="table-container">
+        <table mat-table [dataSource]="teachers()" class="mat-elevation-z1">
+          <ng-container matColumnDef="staffId">
+            <th mat-header-cell *matHeaderCellDef>Staff ID</th>
+            <td mat-cell *matCellDef="let row">{{ row.staffId || '—' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>Name</th>
+            <td mat-cell *matCellDef="let row">{{ row.firstName }} {{ row.lastName }}</td>
+          </ng-container>
+          <ng-container matColumnDef="email">
+            <th mat-header-cell *matHeaderCellDef>Email</th>
+            <td mat-cell *matCellDef="let row">{{ row.email }}</td>
+          </ng-container>
+          <ng-container matColumnDef="phone">
+            <th mat-header-cell *matHeaderCellDef>Phone</th>
+            <td mat-cell *matCellDef="let row">{{ row.phone || '—' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let row" class="actions-cell">
+              <button mat-icon-button matTooltip="Edit" (click)="edit(row)">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button matTooltip="Reset password" (click)="resetPassword(row)">
+                <mat-icon>lock_reset</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columns"></tr>
+          <tr mat-row *matRowDef="let row; columns: columns"></tr>
+        </table>
+        @if (teachers().length === 0) {
+          <div class="empty-state">No teachers yet.</div>
+        }
+      </div>
+    }
+  </mat-card-content>
+</mat-card>

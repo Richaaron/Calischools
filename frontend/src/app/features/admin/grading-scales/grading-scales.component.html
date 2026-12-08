@@ -1,0 +1,66 @@
+<div class="page-header">
+  <h1>Grading Scales</h1>
+  <div class="header-actions">
+    <button mat-stroked-button (click)="addRow()">
+      <mat-icon>add</mat-icon>
+      Add Grade
+    </button>
+    <button mat-flat-button color="primary" [disabled]="saving()" (click)="save()">
+      <mat-icon>save</mat-icon>
+      Save Scales
+    </button>
+  </div>
+</div>
+
+<mat-card>
+  <mat-card-content>
+    <div class="filter-row">
+      <mat-form-field appearance="outline">
+        <mat-label>School Section</mat-label>
+        <mat-select [value]="section()" (selectionChange)="onSectionChange($event.value)">
+          @for (s of sections; track s) {
+            <mat-option [value]="s">{{ s }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    @if (loading()) {
+      <div class="spinner-container"><mat-spinner diameter="36"></mat-spinner></div>
+    } @else {
+      <form [formGroup]="form">
+        <div class="scale-header">
+          <span>Grade</span>
+          <span>Min Score</span>
+          <span>Max Score</span>
+          <span>Remark</span>
+          <span></span>
+        </div>
+        <div formArrayName="rows">
+          @for (row of rows.controls; track $index; let i = $index) {
+            <div class="scale-row" [formGroupName]="i">
+              <mat-form-field appearance="outline">
+                <input matInput formControlName="grade" placeholder="Grade" />
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <input matInput type="number" formControlName="minScore" />
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <input matInput type="number" formControlName="maxScore" />
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <input matInput formControlName="remark" placeholder="e.g. Excellent" />
+              </mat-form-field>
+              <button mat-icon-button color="warn" matTooltip="Remove" (click)="removeRow(i)">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          }
+        </div>
+        @if (rows.length === 0) {
+          <div class="empty-state">No grades configured. Add a grade or load defaults.</div>
+        }
+      </form>
+    }
+  </mat-card-content>
+</mat-card>
