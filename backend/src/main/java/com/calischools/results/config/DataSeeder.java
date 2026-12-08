@@ -16,6 +16,7 @@ import com.calischools.results.repository.SchoolClassRepository;
 import com.calischools.results.repository.SubjectRepository;
 import com.calischools.results.repository.TermRepository;
 import com.calischools.results.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -26,8 +27,11 @@ import java.util.List;
 @Component
 public class DataSeeder implements CommandLineRunner {
 
-    private static final String ADMIN_USERNAME = "admin@calischools.ng";
-    private static final String ADMIN_PASSWORD = "Admin@123";
+    @Value("${app.seed.admin.username:admin@calischools.ng}")
+    private String adminUsername;
+
+    @Value("${app.seed.admin.password:Admin@123}")
+    private String adminPassword;
 
     private final UserRepository userRepository;
     private final AcademicSessionRepository academicSessionRepository;
@@ -66,12 +70,12 @@ public class DataSeeder implements CommandLineRunner {
     }
 
     private void seedAdmin() {
-        if (userRepository.existsByUsernameIgnoreCase(ADMIN_USERNAME)) {
+        if (userRepository.existsByUsernameIgnoreCase(adminUsername)) {
             return;
         }
         User admin = new User();
-        admin.setUsername(ADMIN_USERNAME);
-        admin.setPassword(passwordEncoder.encode(ADMIN_PASSWORD));
+        admin.setUsername(adminUsername);
+        admin.setPassword(passwordEncoder.encode(adminPassword));
         admin.setRole(Role.ADMIN);
         admin.setEnabled(true);
         admin.setMustChangePassword(false);
