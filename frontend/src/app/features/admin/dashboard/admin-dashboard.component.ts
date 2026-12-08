@@ -27,7 +27,7 @@ interface StatCard {
       <div class="dash-hero-text">
         <span class="dash-eyebrow">Administration</span>
         <h1>Admin Dashboard</h1>
-        <p>Set up sessions, staff, students and publish results.</p>
+        <p>Configure sessions, staff and students — then publish results with confidence.</p>
       </div>
     </section>
 
@@ -76,9 +76,7 @@ interface StatCard {
         align-items: center;
         padding: 28px 32px;
         color: #eef3ff;
-        background:
-          radial-gradient(120% 130% at 12% 10%, #1d3a8f 0%, transparent 55%),
-          linear-gradient(150deg, #0a1436 0%, #132456 55%, #0c1c46 100%);
+        background: var(--app-rainbow-hero);
         box-shadow: 0 20px 45px rgba(16, 33, 84, 0.28);
       }
       .dash-hero-text {
@@ -190,49 +188,49 @@ export class AdminDashboardComponent implements OnInit {
       label: 'Academic Sessions',
       route: '/admin/sessions',
       icon: 'event',
-      description: 'Manage sessions and their terms',
+      description: 'Create academic sessions and open their terms',
     },
     {
       label: 'Classes',
       route: '/admin/classes',
       icon: 'class',
-      description: 'Nursery, Primary and Secondary classes',
+      description: 'Organise Nursery, Primary and Secondary classes',
     },
     {
       label: 'Subjects',
       route: '/admin/subjects',
       icon: 'menu_book',
-      description: 'Subjects by section and department',
+      description: 'Define subjects by section and department',
     },
     {
       label: 'Class Subjects',
       route: '/admin/class-subjects',
       icon: 'assignment',
-      description: 'Assign subjects and teachers to classes',
+      description: 'Assign subjects — and their teachers — to each class',
     },
     {
       label: 'Grading Scales',
       route: '/admin/grading-scales',
       icon: 'grading',
-      description: 'Grade bands per school section',
+      description: 'Set the grade bands for every school section',
     },
     {
       label: 'Teachers',
       route: '/admin/teachers',
       icon: 'person',
-      description: 'Create teachers and reset passwords',
+      description: 'Add teachers, assign roles and reset passwords',
     },
     {
       label: 'Students',
       route: '/admin/students',
       icon: 'groups',
-      description: 'Enroll students and link parents',
+      description: 'Enrol students and link their parents',
     },
     {
       label: 'Results',
       route: '/admin/results',
       icon: 'assessment',
-      description: 'View, publish and export results',
+      description: 'Review, publish and export results and report cards',
     },
   ];
 }

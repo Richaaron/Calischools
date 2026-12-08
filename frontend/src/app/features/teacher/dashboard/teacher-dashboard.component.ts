@@ -13,7 +13,7 @@ import { TeacherProfile } from '../../../core/models';
       <div class="dash-hero-text">
         <span class="dash-eyebrow">Teacher</span>
         <h1>Welcome{{ profile() ? ', ' + profile()!.firstName : '' }}</h1>
-        <p>Enter scores and record form-class ratings for your classes.</p>
+        <p>Capture assessment and exam scores, then complete form-class ratings for your classes.</p>
       </div>
     </section>
 
@@ -36,7 +36,7 @@ import { TeacherProfile } from '../../../core/models';
         <mat-card-content>
           <div class="link-icon"><mat-icon>edit_note</mat-icon></div>
           <h3>Score Entry</h3>
-          <p>Enter 1st CA, 2nd CA and Exam scores for your subjects.</p>
+          <p>Record 1st CA, 2nd CA and exam scores for the subjects you teach.</p>
         </mat-card-content>
       </mat-card>
 
@@ -69,9 +69,7 @@ import { TeacherProfile } from '../../../core/models';
         align-items: center;
         padding: 28px 32px;
         color: #eef3ff;
-        background:
-          radial-gradient(120% 130% at 12% 10%, #1d3a8f 0%, transparent 55%),
-          linear-gradient(150deg, #0a1436 0%, #132456 55%, #0c1c46 100%);
+        background: var(--app-rainbow-hero);
         box-shadow: 0 20px 45px rgba(16, 33, 84, 0.28);
       }
       .dash-hero-text {

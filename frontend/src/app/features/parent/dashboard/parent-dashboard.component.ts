@@ -21,7 +21,7 @@ import { Child } from '../../../core/models';
       <div class="dash-hero-text">
         <span class="dash-eyebrow">Parent</span>
         <h1>My Children</h1>
-        <p>Follow published results and report cards for each child.</p>
+        <p>Follow your children's published results and open their report cards any time.</p>
       </div>
     </section>
 
@@ -69,9 +69,7 @@ import { Child } from '../../../core/models';
         align-items: center;
         padding: 28px 32px;
         color: #eef3ff;
-        background:
-          radial-gradient(120% 130% at 12% 10%, #1d3a8f 0%, transparent 55%),
-          linear-gradient(150deg, #0a1436 0%, #132456 55%, #0c1c46 100%);
+        background: var(--app-rainbow-hero);
         box-shadow: 0 20px 45px rgba(16, 33, 84, 0.28);
       }
       .dash-hero-text {
