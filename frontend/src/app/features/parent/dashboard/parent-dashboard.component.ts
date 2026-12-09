@@ -6,6 +6,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ParentService } from '../../../core/services/parent.service';
 import { Child } from '../../../core/models';
+import { HeroArtComponent } from '../../../shared/hero-art/hero-art.component';
 
 @Component({
   selector: 'app-parent-dashboard',
@@ -15,9 +16,11 @@ import { Child } from '../../../core/models';
     MatIconModule,
     MatButtonModule,
     MatProgressSpinnerModule,
+    HeroArtComponent,
   ],
   template: `
     <section class="dash-hero">
+      <app-hero-art />
       <div class="dash-hero-text">
         <span class="dash-eyebrow">Parent</span>
         <h1>My Children</h1>

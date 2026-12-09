@@ -4,12 +4,14 @@ import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { TeacherService } from '../../../core/services/teacher.service';
 import { TeacherProfile } from '../../../core/models';
+import { HeroArtComponent } from '../../../shared/hero-art/hero-art.component';
 
 @Component({
   selector: 'app-teacher-dashboard',
-  imports: [RouterLink, MatCardModule, MatIconModule],
+  imports: [RouterLink, MatCardModule, MatIconModule, HeroArtComponent],
   template: `
     <section class="dash-hero">
+      <app-hero-art />
       <div class="dash-hero-text">
         <span class="dash-eyebrow">Teacher</span>
         <h1>Welcome{{ profile() ? ', ' + profile()!.firstName : '' }}</h1>

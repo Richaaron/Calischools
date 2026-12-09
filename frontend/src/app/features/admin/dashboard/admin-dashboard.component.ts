@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AdminService } from '../../../core/services/admin.service';
 import { AdminStats } from '../../../core/models';
+import { HeroArtComponent } from '../../../shared/hero-art/hero-art.component';
 
 interface DashboardLink {
   label: string;
@@ -21,9 +22,10 @@ interface StatCard {
 
 @Component({
   selector: 'app-admin-dashboard',
-  imports: [RouterLink, MatCardModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [RouterLink, MatCardModule, MatIconModule, MatProgressSpinnerModule, HeroArtComponent],
   template: `
     <section class="dash-hero">
+      <app-hero-art />
       <div class="dash-hero-text">
         <span class="dash-eyebrow">Administration</span>
         <h1>Admin Dashboard</h1>

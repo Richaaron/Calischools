@@ -1,6 +1,23 @@
 @if (card) {
   <div class="report-card-sheet" id="print-section">
     <div class="rc-header">
+      <svg
+        class="rc-crest"
+        viewBox="0 0 80 80"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        role="img"
+        aria-label="Cali Schools emblem"
+      >
+        <circle cx="40" cy="40" r="38" fill="#f4f7ff" stroke="#14307e" stroke-width="3" />
+        <circle cx="40" cy="40" r="31" stroke="#c2cdea" stroke-width="1" stroke-dasharray="1 4" />
+        <path d="M40 46 C32 40 20 40 14 44 L14 60 C20 56 32 56 40 62 Z" fill="#14307e" />
+        <path d="M40 46 C48 40 60 40 66 44 L66 60 C60 56 48 56 40 62 Z" fill="#2f6bff" />
+        <line x1="40" y1="46" x2="40" y2="62" stroke="#0c1840" stroke-width="2" opacity="0.5" />
+        <polygon points="40,20 60,30 40,40 20,30" fill="#14307e" />
+        <line x1="60" y1="30" x2="60" y2="38" stroke="#14307e" stroke-width="2.5" stroke-linecap="round" />
+        <circle cx="60" cy="40" r="2.5" fill="#c99a1a" />
+      </svg>
       <div class="rc-school">{{ card.schoolName || 'Cali Schools' }}</div>
       <div class="rc-subtitle">Termly Report Card</div>
       <div class="rc-subtitle">
