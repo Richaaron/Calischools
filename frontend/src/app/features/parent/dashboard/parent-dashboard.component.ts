@@ -72,8 +72,9 @@ import { HeroArtComponent } from '../../../shared/hero-art/hero-art.component';
         align-items: center;
         padding: 28px 32px;
         color: #eef3ff;
-        background: var(--app-rainbow-hero);
-        box-shadow: 0 20px 45px rgba(16, 33, 84, 0.28);
+        background: radial-gradient(120% 140% at 15% 10%, rgba(255, 255, 255, 0.16), transparent 55%),
+          var(--app-hero-bg);
+        box-shadow: var(--app-shadow-lg);
       }
       .dash-hero-text {
         position: relative;

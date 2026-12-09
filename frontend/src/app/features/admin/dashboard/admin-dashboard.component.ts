@@ -78,8 +78,9 @@ interface StatCard {
         align-items: center;
         padding: 28px 32px;
         color: #eef3ff;
-        background: var(--app-rainbow-hero);
-        box-shadow: 0 20px 45px rgba(16, 33, 84, 0.28);
+        background: radial-gradient(120% 140% at 15% 10%, rgba(255, 255, 255, 0.16), transparent 55%),
+          var(--app-hero-bg);
+        box-shadow: var(--app-shadow-lg);
       }
       .dash-hero-text {
         position: relative;
@@ -119,9 +120,10 @@ interface StatCard {
         display: grid;
         place-items: center;
         border-radius: 14px;
-        background: linear-gradient(140deg, #e7efff, #d4e2ff);
+        background: linear-gradient(145deg, #eaf1ff 0%, #cfddff 100%);
         color: #1240b8;
         margin-bottom: 12px;
+        box-shadow: 0 6px 14px rgba(23, 70, 201, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9);
       }
       .link-icon mat-icon {
         font-size: 26px;

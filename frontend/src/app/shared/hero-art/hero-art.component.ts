@@ -1,98 +1,140 @@
 import { Component } from '@angular/core';
 
 /**
- * Decorative, education-themed SVG artwork for gradient hero banners.
+ * Decorative, education-themed SVG artwork for the gradient dashboard heroes.
  *
- * Rendered with `currentColor` at low opacity so it reads as a subtle backdrop
- * on the dark hero gradients. Absolutely positioned; the host fades out on its
- * left edge so it never competes with the hero copy.
+ * Drawn with layered gradients, offset "thickness" shapes and soft shadows so it
+ * reads as a dimensional 3D scene rather than a flat silhouette. Absolutely
+ * positioned to the right; the host fades out on its left edge so it never
+ * competes with the hero copy.
  */
 @Component({
   selector: 'app-hero-art',
   template: `
     <svg
       class="hero-art-svg"
-      viewBox="0 0 520 300"
+      viewBox="0 0 520 320"
       fill="none"
       preserveAspectRatio="xMaxYMid meet"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
       focusable="false"
     >
-      <!-- Dotted journey arc -->
+      <defs>
+        <linearGradient id="ha-board" x1="178" y1="74" x2="322" y2="146" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#5b8cff" />
+          <stop offset="1" stop-color="#1746c9" />
+        </linearGradient>
+        <linearGradient id="ha-base" x1="204" y1="120" x2="296" y2="156" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#2a5fe0" />
+          <stop offset="1" stop-color="#0f3690" />
+        </linearGradient>
+        <linearGradient id="ha-cover" x1="134" y1="198" x2="250" y2="266" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#2f6bff" />
+          <stop offset="1" stop-color="#123a9e" />
+        </linearGradient>
+        <linearGradient id="ha-pageL" x1="140" y1="190" x2="250" y2="254" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#ffffff" />
+          <stop offset="1" stop-color="#dbe6ff" />
+        </linearGradient>
+        <linearGradient id="ha-pageR" x1="360" y1="190" x2="250" y2="254" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#f2f6ff" />
+          <stop offset="1" stop-color="#c9d8ff" />
+        </linearGradient>
+        <linearGradient id="ha-gold" x1="322" y1="108" x2="322" y2="150" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#ffd166" />
+          <stop offset="1" stop-color="#f59f00" />
+        </linearGradient>
+        <linearGradient id="ha-pencil" x1="338" y1="160" x2="452" y2="186" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#ffd166" />
+          <stop offset="1" stop-color="#f59f00" />
+        </linearGradient>
+        <radialGradient id="ha-shadow" cx="270" cy="284" r="190" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#0a1f52" stop-opacity="0.32" />
+          <stop offset="1" stop-color="#0a1f52" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="ha-glow" cx="250" cy="110" r="120" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#8fb6ff" stop-opacity="0.45" />
+          <stop offset="1" stop-color="#8fb6ff" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+
+      <!-- Soft light halo behind the cap -->
+      <ellipse cx="250" cy="110" rx="130" ry="96" fill="url(#ha-glow)" />
+
+      <!-- Ground shadow -->
+      <ellipse cx="270" cy="284" rx="188" ry="28" fill="url(#ha-shadow)" />
+
+      <!-- Dashed journey arc -->
       <path
-        d="M40 262 C150 214 300 208 452 118"
-        stroke="currentColor"
+        d="M60 274 C170 244 330 240 470 150"
+        stroke="#ffffff"
         stroke-width="2"
-        stroke-dasharray="2 11"
+        stroke-dasharray="2 12"
         stroke-linecap="round"
-        opacity="0.32"
+        opacity="0.3"
       />
 
       <!-- Graduation cap -->
-      <g opacity="0.3">
-        <polygon points="150,58 206,84 150,110 94,84" fill="currentColor" />
-        <rect x="144" y="102" width="12" height="30" rx="3" fill="currentColor" />
-        <line
-          x1="206"
-          y1="84"
-          x2="206"
-          y2="104"
-          stroke="currentColor"
-          stroke-width="4"
-          stroke-linecap="round"
-        />
-        <circle cx="206" cy="109" r="4.5" fill="currentColor" />
-      </g>
+      <polygon points="216,128 284,128 296,152 204,152" fill="url(#ha-base)" />
+      <polygon points="250,74 322,110 250,146 178,110" fill="url(#ha-board)" />
+      <polygon points="178,110 250,146 250,152 178,116" fill="#0f3690" opacity="0.9" />
+      <polygon points="250,146 322,110 322,116 250,152" fill="#0b2c78" opacity="0.85" />
+      <circle cx="250" cy="76" r="4.5" fill="#ffd166" />
+      <line x1="322" y1="110" x2="322" y2="142" stroke="url(#ha-gold)" stroke-width="4" stroke-linecap="round" />
+      <circle cx="322" cy="148" r="6" fill="url(#ha-gold)" />
 
       <!-- Open book -->
-      <g opacity="0.22">
-        <path d="M272 118 C242 98 182 98 152 114 L152 202 C182 186 242 186 272 206 Z" fill="currentColor" />
-        <path
-          d="M272 118 C302 98 362 98 392 114 L392 202 C362 186 302 186 272 206 Z"
-          fill="currentColor"
-          opacity="0.6"
-        />
-        <line x1="272" y1="118" x2="272" y2="206" stroke="currentColor" stroke-width="4" />
-        <line x1="176" y1="128" x2="250" y2="128" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity="0.5" />
-        <line x1="176" y1="142" x2="250" y2="142" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity="0.5" />
-        <line x1="296" y1="128" x2="370" y2="128" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity="0.5" />
-        <line x1="296" y1="142" x2="370" y2="142" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity="0.5" />
+      <path d="M250,214 C212,198 162,198 134,210 L134,262 C162,250 212,250 250,266 Z" fill="url(#ha-cover)" />
+      <path d="M250,214 C288,198 338,198 366,210 L366,262 C338,250 288,250 250,266 Z" fill="url(#ha-cover)" opacity="0.82" />
+      <path d="M250,206 C214,190 168,190 140,202 L140,250 C168,238 214,238 250,254 Z" fill="url(#ha-pageL)" />
+      <path d="M250,206 C286,190 332,190 360,202 L360,250 C332,238 286,238 250,254 Z" fill="url(#ha-pageR)" />
+      <line x1="250" y1="206" x2="250" y2="254" stroke="#b9c6e8" stroke-width="3" />
+      <g stroke="#9fb0da" stroke-width="3" stroke-linecap="round" opacity="0.75">
+        <line x1="164" y1="216" x2="230" y2="216" />
+        <line x1="164" y1="228" x2="224" y2="228" />
+        <line x1="270" y1="216" x2="336" y2="216" />
+        <line x1="270" y1="228" x2="330" y2="228" />
       </g>
 
       <!-- Pencil -->
-      <g opacity="0.3" transform="rotate(26 356 178)">
-        <rect x="312" y="165" width="118" height="26" rx="6" fill="currentColor" />
-        <polygon points="430,165 466,178 430,191" fill="currentColor" />
-        <rect x="312" y="165" width="22" height="26" rx="6" fill="currentColor" opacity="0.65" />
+      <g transform="rotate(-28 392 176)" style="filter: drop-shadow(0 10px 12px rgba(10, 31, 82, 0.25))">
+        <rect x="338" y="160" width="106" height="24" rx="8" fill="url(#ha-pencil)" />
+        <rect x="338" y="160" width="18" height="24" rx="8" fill="#e08c00" />
+        <polygon points="444,160 478,172 444,184" fill="#f7d9a0" />
+        <polygon points="470,169 478,172 470,175" fill="#33406b" />
       </g>
 
       <!-- Sparkles -->
-      <g fill="currentColor" opacity="0.5">
+      <g>
         <path
           d="M0 -10 Q1.6 -1.6 10 0 Q1.6 1.6 0 10 Q-1.6 1.6 -10 0 Q-1.6 -1.6 0 -10 Z"
-          transform="translate(432 66)"
+          fill="#ffd166"
+          transform="translate(150 74)"
         />
         <path
           d="M0 -7 Q1.1 -1.1 7 0 Q1.1 1.1 0 7 Q-1.1 1.1 -7 0 Q-1.1 -1.1 0 -7 Z"
-          transform="translate(488 150)"
+          fill="#46d3e6"
+          transform="translate(428 72)"
         />
         <path
           d="M0 -6 Q0.9 -0.9 6 0 Q0.9 0.9 0 6 Q-0.9 0.9 -6 0 Q-0.9 -0.9 0 -6 Z"
-          transform="translate(120 40)"
+          fill="#9fc0ff"
+          transform="translate(196 44)"
         />
         <path
           d="M0 -5 Q0.8 -0.8 5 0 Q0.8 0.8 0 5 Q-0.8 0.8 -5 0 Q-0.8 -0.8 0 -5 Z"
-          transform="translate(360 250)"
+          fill="#ffd166"
+          transform="translate(392 236)"
         />
       </g>
 
       <!-- Floating dots -->
-      <g fill="currentColor" opacity="0.22">
-        <circle cx="72" cy="120" r="6" />
-        <circle cx="470" cy="228" r="9" />
-        <circle cx="146" cy="238" r="4.5" />
-        <circle cx="500" cy="52" r="4" />
+      <g fill="#bcd0fb" opacity="0.5">
+        <circle cx="90" cy="140" r="5" />
+        <circle cx="470" cy="238" r="8" />
+        <circle cx="150" cy="250" r="4" />
+        <circle cx="486" cy="60" r="4" />
       </g>
     </svg>
   `,
@@ -103,12 +145,12 @@ import { Component } from '@angular/core';
         top: 0;
         right: 0;
         height: 100%;
-        width: min(58%, 620px);
-        color: #ffffff;
+        width: min(56%, 620px);
         pointer-events: none;
         overflow: hidden;
-        -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 42%);
-        mask-image: linear-gradient(to right, transparent 0%, #000 42%);
+        opacity: 0.96;
+        -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 40%);
+        mask-image: linear-gradient(to right, transparent 0%, #000 40%);
       }
       .hero-art-svg {
         display: block;
@@ -117,7 +159,7 @@ import { Component } from '@angular/core';
       }
       @media (max-width: 720px) {
         :host {
-          opacity: 0.55;
+          opacity: 0.6;
           width: 80%;
         }
       }

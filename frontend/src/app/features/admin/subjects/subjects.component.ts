@@ -17,6 +17,9 @@ import { Subject, SubjectRequest } from '../../../core/models';
 import { SCHOOL_SECTIONS } from '../../../core/utils/grade.util';
 import { openConfirm } from '../../../shared/confirm-dialog/confirm-dialog.component';
 
+/** Must match the backend `Department` enum. */
+const DEPARTMENTS = ['SCIENCE', 'ARTS', 'COMMERCIAL', 'NONE'];
+
 @Component({
   selector: 'app-subject-dialog',
   imports: [
@@ -59,7 +62,11 @@ import { openConfirm } from '../../../shared/confirm-dialog/confirm-dialog.compo
           </mat-form-field>
           <mat-form-field appearance="outline">
             <mat-label>Department</mat-label>
-            <input matInput formControlName="department" placeholder="e.g. Science" />
+            <mat-select formControlName="department">
+              @for (department of departments; track department) {
+                <mat-option [value]="department">{{ department }}</mat-option>
+              }
+            </mat-select>
           </mat-form-field>
         </div>
         <mat-checkbox formControlName="core">Core Subject</mat-checkbox>
@@ -76,12 +83,13 @@ export class SubjectDialogComponent {
   readonly data = inject<{ subject?: Subject }>(MAT_DIALOG_DATA, { optional: true });
   private readonly dialogRef = inject(MatDialogRef<SubjectDialogComponent>);
   readonly sections = SCHOOL_SECTIONS;
+  readonly departments = DEPARTMENTS;
 
   readonly form = this.fb.group({
     code: [this.data?.subject?.code ?? '', [Validators.required]],
     name: [this.data?.subject?.name ?? '', [Validators.required]],
     schoolSection: [this.data?.subject?.schoolSection ?? 'PRIMARY', [Validators.required]],
-    department: [this.data?.subject?.department ?? ''],
+    department: [this.data?.subject?.department ?? 'NONE'],
     core: [this.data?.subject?.core ?? false],
   });
 

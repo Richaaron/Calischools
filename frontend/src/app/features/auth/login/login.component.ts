@@ -15,7 +15,7 @@ import { Role } from '../../../core/models';
 import { defaultRouteFor } from '../../../core/guards/role.guard';
 import { ChangePasswordComponent } from '../change-password/change-password.component';
 import { LogoComponent } from '../../../shared/logo/logo.component';
-import { HeroArtComponent } from '../../../shared/hero-art/hero-art.component';
+import { Hero3DComponent } from '../../../shared/hero-3d/hero-3d.component';
 
 @Component({
   selector: 'app-login',
@@ -28,7 +28,7 @@ import { HeroArtComponent } from '../../../shared/hero-art/hero-art.component';
     MatIconModule,
     MatProgressSpinnerModule,
     LogoComponent,
-    HeroArtComponent,
+    Hero3DComponent,
   ],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',

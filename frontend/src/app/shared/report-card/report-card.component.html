@@ -9,14 +9,39 @@
         role="img"
         aria-label="Cali Schools emblem"
       >
-        <circle cx="40" cy="40" r="38" fill="#f4f7ff" stroke="#14307e" stroke-width="3" />
-        <circle cx="40" cy="40" r="31" stroke="#c2cdea" stroke-width="1" stroke-dasharray="1 4" />
-        <path d="M40 46 C32 40 20 40 14 44 L14 60 C20 56 32 56 40 62 Z" fill="#14307e" />
-        <path d="M40 46 C48 40 60 40 66 44 L66 60 C60 56 48 56 40 62 Z" fill="#2f6bff" />
+        <defs>
+          <linearGradient id="rc-ring" x1="8" y1="6" x2="72" y2="74" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#3f77ff" />
+            <stop offset="1" stop-color="#0f3690" />
+          </linearGradient>
+          <linearGradient id="rc-face" x1="16" y1="10" x2="64" y2="70" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#ffffff" />
+            <stop offset="1" stop-color="#e8f0ff" />
+          </linearGradient>
+          <linearGradient id="rc-bookL" x1="14" y1="44" x2="40" y2="62" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#3f77ff" />
+            <stop offset="1" stop-color="#1746c9" />
+          </linearGradient>
+          <linearGradient id="rc-bookR" x1="66" y1="44" x2="40" y2="62" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#2f6bff" />
+            <stop offset="1" stop-color="#0f3690" />
+          </linearGradient>
+          <linearGradient id="rc-cap" x1="20" y1="18" x2="60" y2="42" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#3f77ff" />
+            <stop offset="1" stop-color="#1240b8" />
+          </linearGradient>
+        </defs>
+        <circle cx="40" cy="40" r="38" fill="url(#rc-face)" stroke="url(#rc-ring)" stroke-width="3" />
+        <circle cx="40" cy="40" r="31" stroke="#b9c6e8" stroke-width="1" stroke-dasharray="1 4" />
+        <path d="M40 46 C32 40 20 40 14 44 L14 60 C20 56 32 56 40 62 Z" fill="url(#rc-bookL)" />
+        <path d="M40 46 C48 40 60 40 66 44 L66 60 C60 56 48 56 40 62 Z" fill="url(#rc-bookR)" />
+        <path d="M14 44 L14 48 C20 44 32 44 40 50 L40 46 C32 40 20 40 14 44 Z" fill="#ffffff" opacity="0.25" />
         <line x1="40" y1="46" x2="40" y2="62" stroke="#0c1840" stroke-width="2" opacity="0.5" />
-        <polygon points="40,20 60,30 40,40 20,30" fill="#14307e" />
-        <line x1="60" y1="30" x2="60" y2="38" stroke="#14307e" stroke-width="2.5" stroke-linecap="round" />
-        <circle cx="60" cy="40" r="2.5" fill="#c99a1a" />
+        <polygon points="40,20 60,30 40,40 20,30" fill="url(#rc-cap)" />
+        <polygon points="20,30 40,40 40,44 20,34" fill="#0a1f52" />
+        <polygon points="40,40 60,30 60,34 40,44" fill="#091a45" />
+        <line x1="60" y1="30" x2="60" y2="38" stroke="#0f3690" stroke-width="2.5" stroke-linecap="round" />
+        <circle cx="60" cy="40" r="2.5" fill="#f5b301" />
       </svg>
       <div class="rc-school">{{ card.schoolName || 'Cali Schools' }}</div>
       <div class="rc-subtitle">Termly Report Card</div>

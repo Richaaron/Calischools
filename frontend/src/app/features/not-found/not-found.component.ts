@@ -15,21 +15,50 @@ import { MatButtonModule } from '@angular/material/button';
         role="img"
         aria-label="Graduation cap above an open book"
       >
-        <!-- Ground shadow -->
-        <ellipse cx="120" cy="170" rx="88" ry="14" fill="#dfe8ff" />
+        <defs>
+          <linearGradient id="nf-cap" x1="72" y1="50" x2="168" y2="98" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#3f77ff" />
+            <stop offset="1" stop-color="#1240b8" />
+          </linearGradient>
+          <linearGradient id="nf-bookL" x1="44" y1="114" x2="120" y2="162" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#5b8cff" />
+            <stop offset="1" stop-color="#1746c9" />
+          </linearGradient>
+          <linearGradient id="nf-bookR" x1="196" y1="114" x2="120" y2="162" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#2f6bff" />
+            <stop offset="1" stop-color="#0f3690" />
+          </linearGradient>
+          <radialGradient id="nf-shadow" cx="120" cy="172" r="96" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#1240b8" stop-opacity="0.16" />
+            <stop offset="1" stop-color="#1240b8" stop-opacity="0" />
+          </radialGradient>
+          <radialGradient id="nf-halo" cx="120" cy="84" r="66" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#e6eeff" />
+            <stop offset="1" stop-color="#eef3ff" stop-opacity="0" />
+          </radialGradient>
+        </defs>
 
-        <!-- Soft halo -->
-        <circle cx="120" cy="84" r="66" fill="#eef3ff" />
+        <!-- Ground shadow + halo -->
+        <ellipse cx="120" cy="172" rx="96" ry="16" fill="url(#nf-shadow)" />
+        <circle cx="120" cy="84" r="66" fill="url(#nf-halo)" />
 
         <!-- Open book -->
-        <path d="M120 118 C98 104 62 104 44 114 L44 158 C62 150 98 150 120 162 Z" fill="#2f6bff" />
-        <path d="M120 118 C142 104 178 104 196 114 L196 158 C178 150 142 150 120 162 Z" fill="#1240b8" />
+        <path d="M120 118 C98 104 62 104 44 114 L44 158 C62 150 98 150 120 162 Z" fill="url(#nf-bookL)" />
+        <path d="M120 118 C142 104 178 104 196 114 L196 158 C178 150 142 150 120 162 Z" fill="url(#nf-bookR)" />
         <line x1="120" y1="118" x2="120" y2="162" stroke="#0c1840" stroke-width="3" opacity="0.45" />
+        <g stroke="#dbe6ff" stroke-width="3" stroke-linecap="round" opacity="0.6">
+          <line x1="60" y1="128" x2="104" y2="128" />
+          <line x1="60" y1="138" x2="98" y2="138" />
+          <line x1="136" y1="128" x2="180" y2="128" />
+          <line x1="136" y1="138" x2="174" y2="138" />
+        </g>
 
         <!-- Graduation cap -->
-        <polygon points="120,50 168,74 120,98 72,74" fill="#0c1840" />
-        <rect x="114" y="90" width="12" height="26" rx="3" fill="#0c1840" />
-        <line x1="168" y1="74" x2="168" y2="94" stroke="#0c1840" stroke-width="4" stroke-linecap="round" />
+        <rect x="114" y="86" width="12" height="26" rx="3" fill="#0f3690" />
+        <polygon points="120,50 168,74 120,98 72,74" fill="url(#nf-cap)" />
+        <polygon points="72,74 120,98 120,103 72,79" fill="#0b2c78" opacity="0.85" />
+        <polygon points="120,98 168,74 168,79 120,103" fill="#0a2568" opacity="0.8" />
+        <line x1="168" y1="74" x2="168" y2="94" stroke="#f5b301" stroke-width="4" stroke-linecap="round" />
         <circle cx="168" cy="99" r="5" fill="#f5b301" />
 
         <!-- Sparkles -->

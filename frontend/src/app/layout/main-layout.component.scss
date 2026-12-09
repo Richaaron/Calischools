@@ -17,7 +17,7 @@
   right: 0;
   bottom: 0;
   height: 3px;
-  background: var(--app-rainbow);
+  background: var(--app-accent-bar);
 }
 
 .menu-btn {
@@ -92,8 +92,9 @@
   position: relative;
   overflow: hidden;
   width: 264px;
-  border-right: none;
+  border-right: 1px solid var(--app-border);
   background: linear-gradient(180deg, #ffffff 0%, #f3f7ff 100%);
+  box-shadow: 6px 0 24px rgba(13, 42, 107, 0.05);
 }
 
 .sidenav-art {
@@ -156,7 +157,7 @@
   bottom: 9px;
   width: 4px;
   border-radius: 4px;
-  background: var(--app-rainbow);
+  background: var(--app-accent-bar);
 }
 
 @media (max-width: 599px) {

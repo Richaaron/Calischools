@@ -39,7 +39,7 @@
           </ng-container>
           <ng-container matColumnDef="department">
             <th mat-header-cell *matHeaderCellDef>Department</th>
-            <td mat-cell *matCellDef="let row">{{ row.department || '—' }}</td>
+            <td mat-cell *matCellDef="let row">{{ row.department && row.department !== 'NONE' ? row.department : '—' }}</td>
           </ng-container>
           <ng-container matColumnDef="core">
             <th mat-header-cell *matHeaderCellDef>Core</th>
