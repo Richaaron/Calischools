@@ -1,17 +1,24 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, signal } from '@angular/core';
+import { HeroArtComponent } from '../hero-art/hero-art.component';
 
 /**
  * Real-time WebGL showpiece for the login hero: a slowly rotating graduation
  * cap with a gold tassel, lit with brand-blue rim light.
  *
  * three.js is imported dynamically so it lands in its own lazily-loaded chunk
- * instead of the initial bundle. Fails silently (renders nothing) when WebGL is
- * unavailable, and honours `prefers-reduced-motion` by rendering a single
+ * instead of the initial bundle. When WebGL is unavailable it falls back to the
+ * static SVG hero, and honours `prefers-reduced-motion` by rendering a single
  * static frame.
  */
 @Component({
   selector: 'app-hero-3d',
-  template: `<canvas #canvas class="hero-3d-canvas"></canvas>`,
+  imports: [HeroArtComponent],
+  template: `
+    <canvas #canvas class="hero-3d-canvas" [class.is-hidden]="!supported()"></canvas>
+    @if (!supported()) {
+      <app-hero-art />
+    }
+  `,
   styles: [
     `
       :host {
@@ -28,11 +35,17 @@ import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@ang
         width: 100%;
         height: 100%;
       }
+      .hero-3d-canvas.is-hidden {
+        display: none;
+      }
     `,
   ],
 })
 export class Hero3DComponent implements AfterViewInit, OnDestroy {
   @ViewChild('canvas', { static: true }) private readonly canvasRef!: ElementRef<HTMLCanvasElement>;
+
+  /** False once WebGL proves unavailable — the SVG hero takes over as fallback. */
+  readonly supported = signal(true);
 
   private frame = 0;
   private cleanup: (() => void) | null = null;
@@ -48,10 +61,16 @@ export class Hero3DComponent implements AfterViewInit, OnDestroy {
   }
 
   private async init(): Promise<void> {
+    if (!this.hasWebGL()) {
+      this.supported.set(false);
+      return;
+    }
+
     let THREE: typeof import('three');
     try {
       THREE = await import('three');
     } catch {
+      this.supported.set(false);
       return;
     }
     if (this.destroyed) {
@@ -63,6 +82,7 @@ export class Hero3DComponent implements AfterViewInit, OnDestroy {
     try {
       renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
     } catch {
+      this.supported.set(false);
       return;
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -210,6 +230,16 @@ export class Hero3DComponent implements AfterViewInit, OnDestroy {
       });
       renderer.dispose();
     };
+  }
+
+  /** Cheap feature-detection so we skip three.js entirely when WebGL is off. */
+  private hasWebGL(): boolean {
+    try {
+      const probe = document.createElement('canvas');
+      return !!(probe.getContext('webgl2') || probe.getContext('webgl'));
+    } catch {
+      return false;
+    }
   }
 
   /** Builds a cylinder spanning two points — used for the tassel cord/strand. */
